@@ -13,7 +13,7 @@ stages:
 build_image:
   stage: build
   only:
-    - master
+    - main
   script:
     # Build образа и сохранение в Registry
     - docker login -u $CONTAINER_REGISTRY_USER -p $CONTAINER_REGISTRY_PASSWORD $CI_REGISTRY
