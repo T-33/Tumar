@@ -2,7 +2,7 @@
 
 > Generated: 2026-05-18 | Deadline: 2026-05-20 14:00 Astana
 > Sources: Apify RAG web browser (industry reports), Google KZ search (6 sectors), Telegram KZ scrape (197 messages, languageCode:ru), Reddit partial scrape + ADB/KPMG/Mastercard reports
-
+some bizarre info
 ---
 
 ## TL;DR — Top 3 Recommended Ideas
