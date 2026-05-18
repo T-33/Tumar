@@ -3,7 +3,12 @@
     "allow": [
       "WebFetch(domain:a1-gitlab3.alem.ai)",
       "WebFetch(domain:doc.alem.ai)",
-      "WebFetch(domain:plus.alem.ai)"
+      "WebFetch(domain:plus.alem.ai)",
+      "mcp__apify__search-actors",
+      "mcp__apify__call-actor",
+      "mcp__apify__get-actor-run",
+      "mcp__apify__get-actor-output",
+      "mcp__apify__apify--rag-web-browser"
     ]
   }
 }
