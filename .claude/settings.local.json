@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:a1-gitlab3.alem.ai)",
+      "WebFetch(domain:doc.alem.ai)",
+      "WebFetch(domain:plus.alem.ai)"
+    ]
+  }
+}

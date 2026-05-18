@@ -1,0 +1,49 @@
+# .gitlab-ci.yml — AlemPlus auto build + deploy
+# Copy to `.gitlab-ci.yml` at repo root. Requires CI/CD variables:
+#   CONTAINER_REGISTRY_USER         GitLab login
+#   CONTAINER_REGISTRY_PASSWORD     GitLab password
+#   DEPLOYMENT_LOGS_USER            basic-auth user for /logs sidecar
+#   DEPLOYMENT_LOGS_PASSWORD        basic-auth password for /logs sidecar
+#
+# Pipeline runs on every push to master.
+# Reference template (canonical, may diverge): https://a1-gitlab3.alem.ai/root/example/-/blob/master/.gitlab-ci.yml.example
+
+stages:
+  - build
+  - deploy
+
+variables:
+  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
+build:
+  stage: build
+  image: docker:24
+  services:
+    - docker:24-dind
+  before_script:
+    - echo "$CONTAINER_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u "$CONTAINER_REGISTRY_USER" --password-stdin
+  script:
+    - docker build -t $IMAGE_TAG -t $CI_REGISTRY_IMAGE:latest .
+    - docker push $IMAGE_TAG
+    - docker push $CI_REGISTRY_IMAGE:latest
+  only:
+    - master
+
+deploy:
+  stage: deploy
+  image: curlimages/curl:latest
+  script:
+    - |
+      curl -fSL -X POST "$ALEMPLUS_DEPLOY_HOOK" \
+        -H "Content-Type: application/json" \
+        -d "{
+          \"image\": \"$IMAGE_TAG\",
+          \"registry_user\": \"$CONTAINER_REGISTRY_USER\",
+          \"registry_password\": \"$CONTAINER_REGISTRY_PASSWORD\",
+          \"logs_user\": \"$DEPLOYMENT_LOGS_USER\",
+          \"logs_password\": \"$DEPLOYMENT_LOGS_PASSWORD\"
+        }"
+  only:
+    - master
+  needs:
+    - build
