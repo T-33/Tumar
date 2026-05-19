@@ -35,6 +35,8 @@ build_image:
       override_env REDIS_URL "$REDIS_URL"
       override_env MILVUS_URI "$MILVUS_URI"
       override_env MILVUS_TOKEN "$MILVUS_TOKEN"
+      override_env MILVUS_USER "$MILVUS_USER"
+      override_env MILVUS_PASSWORD "$MILVUS_PASSWORD"
       override_env LANGFUSE_PUBLIC_KEY "$LANGFUSE_PUBLIC_KEY"
       override_env LANGFUSE_SECRET_KEY "$LANGFUSE_SECRET_KEY"
       override_env LANGFUSE_HOST "$LANGFUSE_HOST"
@@ -72,6 +74,8 @@ deploy:
         -F "variables[REDIS_URL]=$REDIS_URL" \
         -F "variables[MILVUS_URI]=$MILVUS_URI" \
         -F "variables[MILVUS_TOKEN]=$MILVUS_TOKEN" \
+        -F "variables[MILVUS_USER]=$MILVUS_USER" \
+        -F "variables[MILVUS_PASSWORD]=$MILVUS_PASSWORD" \
         -F "variables[ALEMPLUS_BASE_URL]=$ALEMPLUS_BASE_URL" \
         -F "variables[ALEMPLUS_API_KEY]=$ALEMPLUS_API_KEY" \
         -F "variables[ALEMPLUS_EMBEDDER_MODEL]=$ALEMPLUS_EMBEDDER_MODEL" \

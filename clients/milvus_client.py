@@ -1,4 +1,4 @@
-from pymilvus import MilvusClient as _MilvusClient, DataType, Collection
+from pymilvus import MilvusClient as _MilvusClient, DataType
 from config import get_settings
 
 COLLECTION_NAME = "attack_patterns"
@@ -8,10 +8,13 @@ VECTOR_DIM = 1024
 class MilvusClient:
     def __init__(self):
         settings = get_settings()
-        self._client = _MilvusClient(
-            uri=settings.milvus_uri,
-            token=settings.milvus_token or None,
-        )
+        kwargs = {"uri": settings.milvus_uri}
+        if settings.milvus_user and settings.milvus_password:
+            kwargs["user"] = settings.milvus_user
+            kwargs["password"] = settings.milvus_password
+        elif settings.milvus_token:
+            kwargs["token"] = settings.milvus_token
+        self._client = _MilvusClient(**kwargs)
 
     def ensure_collection(self, dim: int = VECTOR_DIM):
         if self._client.has_collection(COLLECTION_NAME):

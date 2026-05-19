@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     # Milvus
     milvus_uri: str = "http://localhost:19530"
     milvus_token: str = ""
+    milvus_user: str = ""
+    milvus_password: str = ""
 
     # AlemPlus
     alemplus_base_url: str = "https://api.alem.ai/v1"
