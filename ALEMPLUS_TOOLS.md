@@ -6,29 +6,6 @@ Reference: https://doc.alem.ai/ • Services UI: https://plus.alem.ai/
 
 ---
 
-## How access works (one-time per tool)
-
-1. Log in at https://plus.alem.ai/ (Hub ID / phone / Google / eGov).
-2. Fill profile — **Company name = `<TeamName> Hackathon`** (else moderation rejects).
-3. Wait for moderator approval (~ minutes; if >1h, ping Telegram support).
-4. Open the tool → click **Get API key** (LLMs) or **Get access** (services with UI).
-5. For "Get access" tools, fill title + justification, wait for email approval.
-6. Use the credentials in your service.
-
-### LLM API call shape (OpenAI-compatible)
-```
-POST https://llm.alem.ai/v1/chat/completions
-Authorization: Bearer sk-...
-Content-Type: application/json
-
-{
-  "model": "alemllm",
-  "messages": [{"role": "user", "content": "Hello, world!"}]
-}
-```
-
----
-
 ## Catalogue
 
 ### 🧠 LLM tools (OpenAI-compatible APIs)
@@ -118,15 +95,3 @@ Some safe defaults depending on the shape of the idea:
 2. **AlemLLM** — interpret
 3. **MinIO** — store
 4. *(bonus)* **PostgreSQL** for metadata
-
----
-
-## Tool usage tracking
-
-Update this section as tools get wired in — this is the source for the pitch deck's "AlemPlus Tools" slide and the Showcase publication.
-
-| # | Tool | Where used | Endpoint / account | Screenshot path |
-|---|------|-----------|---------------------|-----------------|
-| 1 | _TBD_ |  |  |  |
-| 2 | _TBD_ |  |  |  |
-| 3 | _TBD_ |  |  |  |
