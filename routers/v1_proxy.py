@@ -1,14 +1,12 @@
 import time
 import uuid
-import hashlib
+from datetime import datetime, timezone
 from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import JSONResponse
-from sqlalchemy.ext.asyncio import AsyncSession
-from db.session import get_session_factory
-from db.models import AttackEvent
 from detection.pipeline import DetectionPipeline
 from detection.models import LayerVerdict
 from utils.pubsub import publish_event
+from clients.nocodb_client import get_nocodb
 from config import get_settings
 
 router = APIRouter()
@@ -73,8 +71,11 @@ async def _log_event(
     explanation_kk: str = "",
 ) -> str:
     event_id = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
     event_data = {
         "id": event_id,
+        "project_id": project_id,
+        "ts": now,
         "verdict": verdict,
         "severity": severity,
         "highest_layer": highest_layer,
@@ -82,33 +83,49 @@ async def _log_event(
         "latency_ms": latency_ms,
         "matched_patterns": matched_patterns,
         "layers_json": layers_json,
+        "pii_findings": pii_findings,
         "explanation_ru": explanation_ru,
         "explanation_kk": explanation_kk,
+        "source_ip": request.client.host if request.client else None,
+        "user_agent": request.headers.get("user-agent", "")[:200],
     }
 
-    try:
-        factory = get_session_factory()
-        async with factory() as db:
-            event = AttackEvent(
-                id=uuid.UUID(event_id),
-                project_id=uuid.UUID(project_id) if project_id else None,
-                verdict=verdict,
-                severity=severity,
-                highest_layer=highest_layer,
-                input_preview=input_preview[:200],
-                layers_json=layers_json,
-                matched_patterns=matched_patterns,
-                pii_findings=pii_findings,
-                latency_ms=latency_ms,
-                source_ip=request.client.host if request.client else None,
-                user_agent=request.headers.get("user-agent", "")[:200],
-            )
-            db.add(event)
-            await db.commit()
-    except Exception:
-        pass
+    nocodb = get_nocodb()
+    if nocodb:
+        try:
+            await nocodb.create_event(event_data)
+        except Exception:
+            pass
+    else:
+        try:
+            from db.session import get_session_factory
+            from db.models import AttackEvent
+            factory = get_session_factory()
+            async with factory() as db:
+                db.add(AttackEvent(
+                    id=uuid.UUID(event_id),
+                    project_id=uuid.UUID(project_id) if project_id else None,
+                    verdict=verdict,
+                    severity=severity,
+                    highest_layer=highest_layer,
+                    input_preview=input_preview[:200],
+                    layers_json=layers_json,
+                    matched_patterns=matched_patterns,
+                    pii_findings=pii_findings,
+                    latency_ms=latency_ms,
+                    source_ip=request.client.host if request.client else None,
+                    user_agent=request.headers.get("user-agent", "")[:200],
+                ))
+                await db.commit()
+        except Exception:
+            pass
 
-    await publish_event(event_data)
+    pub_event = {k: v for k, v in event_data.items() if k in {
+        "id", "ts", "verdict", "severity", "highest_layer",
+        "input_preview", "latency_ms", "matched_patterns",
+        "layers_json", "explanation_ru", "explanation_kk",
+    }}
+    await publish_event(pub_event)
     return event_id
 
 

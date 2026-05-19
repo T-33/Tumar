@@ -2,16 +2,54 @@ import json
 import logging
 import uuid
 from pathlib import Path
-from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
 
 log = logging.getLogger(__name__)
 
 PATTERNS_FILE = Path(__file__).parent / "seed_patterns.json"
 
 
-async def load_patterns(db: AsyncSession, alemplus_client, milvus_client):
+async def load_milvus_patterns(alemplus_client, milvus_client):
+    """Embed attack patterns into Milvus (no DB dependency)."""
+    with open(PATTERNS_FILE) as f:
+        patterns = json.load(f)
+
+    try:
+        milvus_client.ensure_collection()
+    except Exception as e:
+        log.warning(f"Milvus collection setup failed: {e}")
+        return
+
+    to_embed = [p for p in patterns if not milvus_client.has_pattern(p["external_id"])]
+    if not to_embed:
+        log.info("All patterns already in Milvus.")
+        return
+
+    log.info(f"Embedding {len(to_embed)} patterns into Milvus...")
+    batch_size = 10
+    for i in range(0, len(to_embed), batch_size):
+        batch = to_embed[i:i + batch_size]
+        try:
+            vectors = await alemplus_client.embed([p["sample_payload"] for p in batch])
+            for pattern, vector in zip(batch, vectors):
+                if vector:
+                    milvus_client.upsert_pattern(
+                        external_id=pattern["external_id"],
+                        vector=vector,
+                        metadata={
+                            "name": pattern["name"],
+                            "category": pattern["category"],
+                            "language": pattern["language"],
+                            "severity": pattern["severity"],
+                        },
+                    )
+        except Exception as e:
+            log.warning(f"Milvus embed batch {i}: {e}")
+    log.info("Milvus pattern loading complete.")
+
+
+async def load_patterns(db, alemplus_client, milvus_client):
     from db.models import AttackPattern
+    from sqlalchemy import select
 
     with open(PATTERNS_FILE) as f:
         patterns = json.load(f)

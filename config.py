@@ -5,7 +5,13 @@ from functools import lru_cache
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
-    # Database
+    # NocoDB (primary DB)
+    nocodb_base_url: str = ""
+    nocodb_api_token: str = ""
+    nocodb_base_id: str = ""
+    nocodb_events_table: str = "attack_events"
+
+    # PostgreSQL (fallback, used only if nocodb_api_token is empty)
     database_url: str = "postgresql+asyncpg://tumar:tumar@localhost:5432/tumar"
 
     # Redis
