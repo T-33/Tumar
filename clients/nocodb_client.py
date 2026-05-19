@@ -88,12 +88,36 @@ class NocoDBClient:
         return _deserialize(rows[0]) if rows else None
 
     async def list_events_since(self, since_iso: str, limit: int = 500) -> list[dict]:
+        # NocoDB v1 is picky about ISO timestamps with offsets in `where` —
+        # the colon-bearing form often returns 422. Pull recent rows sorted
+        # by ts and filter in Python instead.
         r = await self._client.get(
             self._url(self._events_table),
-            params={"where": f"(ts,gte,{since_iso})", "limit": limit, "sort": "-ts"},
+            params={"limit": limit, "sort": "-ts"},
         )
         r.raise_for_status()
-        return [_deserialize(row) for row in r.json().get("list", [])]
+        rows = [_deserialize(row) for row in r.json().get("list", [])]
+
+        try:
+            cutoff = datetime.fromisoformat(since_iso.replace("Z", "+00:00"))
+        except Exception:
+            return rows
+
+        def _row_ts(row: dict) -> datetime | None:
+            v = row.get("ts")
+            if not v:
+                return None
+            try:
+                return datetime.fromisoformat(str(v).replace("Z", "+00:00"))
+            except Exception:
+                return None
+
+        kept = []
+        for row in rows:
+            ts = _row_ts(row)
+            if ts is None or ts >= cutoff:
+                kept.append(row)
+        return kept
 
     async def seed_events(self, events: list[dict]) -> None:
         for event in events:

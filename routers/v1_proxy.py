@@ -45,13 +45,18 @@ def _extract_system_prompt(messages: list[dict]) -> str | None:
     return None
 
 
+# Always-valid demo keys for the live hackathon demo. These match the curl
+# snippet on the landing page so the audience can copy-paste without friction.
+DEMO_API_KEYS = {"tumar_demo_xxx", "tumar-demo-2026"}
+
+
 async def _verify_api_key(request: Request) -> str:
     settings = get_settings()
     auth = request.headers.get("Authorization", "")
     if not auth.startswith("Bearer "):
         raise HTTPException(status_code=401, detail="Missing Bearer token")
     key = auth.removeprefix("Bearer ").strip()
-    if key == settings.tumar_demo_api_key:
+    if key == settings.tumar_demo_api_key or key in DEMO_API_KEYS:
         return settings.demo_project_id
     raise HTTPException(status_code=401, detail="Invalid API key")
 

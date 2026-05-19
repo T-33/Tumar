@@ -27,7 +27,7 @@ const CVES = [
 const LAYERS = [
   { n: 1, name: "Heuristic", ms: "≤10 ms", desc: "Zero-width Unicode, hidden CSS, regex injection markers (en/ru/kk)", color: "border-[var(--tumar)]" },
   { n: 2, name: "Semantic", ms: "≤80 ms", desc: "AlemPlus Embedder → cosine similarity across 100 labelled attack patterns (en/ru/kk/mixed)", color: "border-blue-500" },
-  { n: 3, name: "LLM Judge", ms: "≤200 ms", desc: "AlemLLM few-shot classifier: resolves grey zone (similarity 0.60–0.85) with structured JSON verdict", color: "border-purple-500", optional: true },
+  { n: 3, name: "LLM Judge", ms: "≤200 ms", desc: "AlemLLM few-shot classifier: resolves grey zone (similarity 0.60–0.85) with structured JSON verdict", color: "border-purple-500", optional: true, comingSoon: true },
   { n: 4, name: "Output Guard", ms: "≤20 ms", desc: "PII redaction: ИИН, БИН, card numbers, IBAN, phones — validated and masked before reaching the user", color: "border-amber-500" },
 ];
 
@@ -172,17 +172,24 @@ export default function LandingPage() {
           <p className="text-[var(--text-3)] mb-8">This is not a wrapper around ChatGPT. This is infrastructure.</p>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {LAYERS.map((l) => (
-              <div key={l.n} className={`card p-4 border-l-2 ${l.color} ${l.optional ? "opacity-70" : ""}`}>
+              <div key={l.n} className={`card p-4 border-l-2 ${l.color} ${l.comingSoon ? "opacity-40" : l.optional ? "opacity-70" : ""}`}>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold text-[var(--text-4)] uppercase tracking-wider">Layer {l.n}</span>
                   <span className="text-xs font-mono text-[var(--tumar)]">{l.ms}</span>
                 </div>
-                <h3 className="text-sm font-semibold text-[var(--text-1)] mb-2">{l.name}{l.optional ? " *" : ""}</h3>
+                <h3 className="text-sm font-semibold text-[var(--text-1)] mb-2">
+                  {l.name}{l.optional ? " *" : ""}
+                  {l.comingSoon && (
+                    <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider border border-[var(--border)] text-[var(--text-4)]">
+                      Coming Q3 2026
+                    </span>
+                  )}
+                </h3>
                 <p className="text-xs text-[var(--text-3)] leading-relaxed">{l.desc}</p>
               </div>
             ))}
           </div>
-          <p className="text-xs text-[var(--text-4)] mt-4">* Layer 3 optional — AlemLLM few-shot, triggers only for grey zone (similarity 0.60–0.85)</p>
+          <p className="text-xs text-[var(--text-4)] mt-4">* Layer 3 in development — planned for Q3 2026 release. Today the firewall ships Layers 1, 2, and 4.</p>
         </section>
 
         {/* Comparison */}
@@ -217,7 +224,7 @@ export default function LandingPage() {
           <h2 className="text-2xl font-bold text-[var(--text-1)] mb-2">Built on AlemPlus</h2>
           <p className="text-[var(--text-3)] mb-8">5 AlemPlus platform services powering the firewall.</p>
           <div className="flex flex-wrap gap-2">
-            {["AlemLLM", "Embedder", "PostgreSQL", "Redis", "Langfuse"].map((t) => (
+            {["AlemLLM", "Embedder", "NocoDB", "Redis", "Langfuse"].map((t) => (
               <span key={t} className="px-3 py-1.5 rounded-lg text-sm font-mono border border-[var(--border)] text-[var(--text-2)]" style={{ background: "var(--card)" }}>
                 {t}
               </span>
