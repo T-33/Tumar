@@ -217,7 +217,7 @@ export default function LandingPage() {
           <h2 className="text-2xl font-bold text-[var(--text-1)] mb-2">Built on AlemPlus</h2>
           <p className="text-[var(--text-3)] mb-8">5 AlemPlus platform services powering the firewall.</p>
           <div className="flex flex-wrap gap-2">
-            {["AlemLLM", "Embedder", "Milvus", "PostgreSQL", "Redis"].map((t) => (
+            {["AlemLLM", "Embedder", "PostgreSQL", "Redis", "Langfuse"].map((t) => (
               <span key={t} className="px-3 py-1.5 rounded-lg text-sm font-mono border border-[var(--border)] text-[var(--text-2)]" style={{ background: "var(--card)" }}>
                 {t}
               </span>

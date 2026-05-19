@@ -40,14 +40,8 @@ async def lifespan(app: FastAPI):
         app.state.alemplus = None
         log.warning(f"AlemPlus client init failed: {e}")
 
-    # Init Milvus client
-    try:
-        from clients.milvus_client import MilvusClient
-        app.state.milvus = MilvusClient()
-        log.info("Milvus client initialized.")
-    except Exception as e:
-        app.state.milvus = None
-        log.warning(f"Milvus client init failed: {e}")
+    # Milvus skipped — using in-memory cosine similarity (Layer 2 InMem) instead
+    app.state.milvus = None
 
     # Init Redis
     try:
@@ -98,13 +92,6 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         log.warning(f"DB init failed: {e}")
 
-    # Load Milvus patterns (independent of DB choice)
-    try:
-        from patterns.loader import load_milvus_patterns
-        if app.state.alemplus and app.state.milvus:
-            await load_milvus_patterns(app.state.alemplus, app.state.milvus)
-    except Exception as e:
-        log.warning(f"Milvus pattern loading failed: {e}")
 
     log.info("Tumar ready.")
     yield
