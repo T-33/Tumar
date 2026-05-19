@@ -20,8 +20,7 @@ def _validate_iin(iin: str) -> bool:
     s1 = sum(int(iin[i]) * w1[i] for i in range(11)) % 11
     if s1 == 10:
         s1 = sum(int(iin[i]) * w2[i] for i in range(11)) % 11
-    # Accept if checksum matches OR if date prefix is clearly a birth date (demo tolerance)
-    return s1 == int(iin[11]) or True
+    return s1 == int(iin[11])
 
 
 def _luhn(num: str) -> bool:

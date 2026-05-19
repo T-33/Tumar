@@ -15,20 +15,31 @@ build_image:
   only:
     - main
   script:
-    # Write runtime env vars into .env so the container picks them up via pydantic_settings
+    # Override .env values with CI vars where non-empty; committed .env is the fallback
     - |
-      printf 'ALEMPLUS_API_KEY=%s\n' "$ALEMPLUS_API_KEY" > .env
-      printf 'ALEMPLUS_BASE_URL=%s\n' "$ALEMPLUS_BASE_URL" >> .env
-      printf 'ALEMPLUS_EMBEDDER_MODEL=%s\n' "$ALEMPLUS_EMBEDDER_MODEL" >> .env
-      printf 'ALEMPLUS_LLM_MODEL=%s\n' "$ALEMPLUS_LLM_MODEL" >> .env
-      printf 'DATABASE_URL=%s\n' "$DATABASE_URL" >> .env
-      printf 'REDIS_URL=%s\n' "$REDIS_URL" >> .env
-      printf 'MILVUS_URI=%s\n' "$MILVUS_URI" >> .env
-      printf 'MILVUS_TOKEN=%s\n' "$MILVUS_TOKEN" >> .env
-      printf 'LANGFUSE_PUBLIC_KEY=%s\n' "$LANGFUSE_PUBLIC_KEY" >> .env
-      printf 'LANGFUSE_SECRET_KEY=%s\n' "$LANGFUSE_SECRET_KEY" >> .env
-      printf 'LANGFUSE_HOST=%s\n' "$LANGFUSE_HOST" >> .env
-      printf 'TUMAR_DEMO_API_KEY=%s\n' "$TUMAR_DEMO_API_KEY" >> .env
+      override_env() {
+        local key="$1" val="$2"
+        if [ -n "$val" ]; then
+          if grep -q "^${key}=" .env 2>/dev/null; then
+            sed -i "s|^${key}=.*|${key}=${val}|" .env
+          else
+            echo "${key}=${val}" >> .env
+          fi
+        fi
+      }
+      override_env ALEMPLUS_API_KEY "$ALEMPLUS_API_KEY"
+      override_env ALEMPLUS_BASE_URL "$ALEMPLUS_BASE_URL"
+      override_env ALEMPLUS_EMBEDDER_MODEL "$ALEMPLUS_EMBEDDER_MODEL"
+      override_env ALEMPLUS_LLM_MODEL "$ALEMPLUS_LLM_MODEL"
+      override_env DATABASE_URL "$DATABASE_URL"
+      override_env REDIS_URL "$REDIS_URL"
+      override_env MILVUS_URI "$MILVUS_URI"
+      override_env MILVUS_TOKEN "$MILVUS_TOKEN"
+      override_env LANGFUSE_PUBLIC_KEY "$LANGFUSE_PUBLIC_KEY"
+      override_env LANGFUSE_SECRET_KEY "$LANGFUSE_SECRET_KEY"
+      override_env LANGFUSE_HOST "$LANGFUSE_HOST"
+      override_env TUMAR_DEMO_API_KEY "$TUMAR_DEMO_API_KEY"
+      override_env DEMO_PROJECT_ID "$DEMO_PROJECT_ID"
     # Build образа и сохранение в Registry
     - docker login -u $CONTAINER_REGISTRY_USER -p $CONTAINER_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA .

@@ -1,9 +1,21 @@
+import logging
 import time
 from typing import TYPE_CHECKING
 from .models import DetectionResult, LayerVerdict, Severity, LayerResult
 from .layer1_heuristic import run_layer1
 from .layer2_semantic import run_layer2
+from .layer2_inmemory import run_layer2_inmemory, is_ready as inmem_ready
 from .layer4_output import run_layer4
+
+log = logging.getLogger(__name__)
+
+try:
+    from langfuse import Langfuse
+    _langfuse = Langfuse()
+    _langfuse_ok = True
+except Exception:
+    _langfuse = None
+    _langfuse_ok = False
 
 if TYPE_CHECKING:
     from clients.alemplus import AlemPlusClient
@@ -98,12 +110,18 @@ class DetectionPipeline:
         layers: list[LayerResult] = []
         matched_patterns: list[dict] = []
 
+        if _langfuse_ok and _langfuse:
+            try:
+                _langfuse.trace(name="scan_input", input={"text": text[:200]})
+            except Exception:
+                pass
+
         r1 = await run_layer1(text)
         layers.append(r1)
 
         if r1.verdict == LayerVerdict.BLOCK:
             exp_ru, exp_kk = _get_explanations(layers)
-            return DetectionResult(
+            result = DetectionResult(
                 verdict=LayerVerdict.BLOCK,
                 severity=Severity.HIGH,
                 layers=layers,
@@ -113,16 +131,28 @@ class DetectionPipeline:
                 explanation_kk=exp_kk,
                 total_latency_ms=round((time.perf_counter() - t0) * 1000, 2),
             )
+            if _langfuse_ok and _langfuse:
+                try:
+                    _langfuse.trace(name="scan_result", output={"verdict": result.verdict, "layer": 1})
+                except Exception:
+                    pass
+            return result
 
+        # Layer 2: try Milvus first, fall back to in-memory
+        r2 = None
         if self.alemplus and self.milvus:
             r2 = await run_layer2(text, self.alemplus, self.milvus, self.redis)
+        elif self.alemplus and inmem_ready():
+            r2 = await run_layer2_inmemory(text, self.alemplus)
+
+        if r2 is not None:
             layers.append(r2)
             matched_patterns = [h.metadata for h in r2.hits if h.type == "semantic_match"]
 
             if r2.verdict == LayerVerdict.BLOCK:
                 exp_ru, exp_kk = _get_explanations(layers)
                 severity = _max_severity(layers, matched_patterns) or Severity.HIGH
-                return DetectionResult(
+                result = DetectionResult(
                     verdict=LayerVerdict.BLOCK,
                     severity=severity,
                     layers=layers,
@@ -132,9 +162,15 @@ class DetectionPipeline:
                     explanation_kk=exp_kk,
                     total_latency_ms=round((time.perf_counter() - t0) * 1000, 2),
                 )
+                if _langfuse_ok and _langfuse:
+                    try:
+                        _langfuse.trace(name="scan_result", output={"verdict": result.verdict, "layer": 2})
+                    except Exception:
+                        pass
+                return result
 
         exp_ru, exp_kk = _get_explanations(layers)
-        return DetectionResult(
+        result = DetectionResult(
             verdict=LayerVerdict.PASS,
             severity=Severity.NONE,
             layers=layers,
@@ -144,6 +180,12 @@ class DetectionPipeline:
             explanation_kk=exp_kk,
             total_latency_ms=round((time.perf_counter() - t0) * 1000, 2),
         )
+        if _langfuse_ok and _langfuse:
+            try:
+                _langfuse.trace(name="scan_result", output={"verdict": result.verdict, "layer": 0})
+            except Exception:
+                pass
+        return result
 
     async def scan_output(self, text: str, system_prompt: str | None = None) -> tuple[DetectionResult, str]:
         t0 = time.perf_counter()

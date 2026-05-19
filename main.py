@@ -68,6 +68,18 @@ async def lifespan(app: FastAPI):
     )
     log.info("Detection pipeline ready.")
 
+    # Load in-memory semantic patterns (independent of DB/Milvus — guarantees AI layer)
+    if app.state.alemplus:
+        try:
+            from detection.layer2_inmemory import init_inmemory
+            ok = await init_inmemory(app.state.alemplus)
+            if ok:
+                log.info("In-memory semantic layer ready.")
+            else:
+                log.warning("In-memory semantic layer failed to init.")
+        except Exception as e:
+            log.warning(f"In-memory init error: {e}")
+
     # Run DB migrations and seed patterns
     try:
         from db.session import get_engine
