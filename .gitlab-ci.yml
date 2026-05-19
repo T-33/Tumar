@@ -39,4 +39,16 @@ deploy:
         -F "variables[DEPLOYMENT_NAME]=$CI_PROJECT_PATH" \
         -F "variables[DEPLOYMENT_LOGS_USER]=$CONTAINER_REGISTRY_USER" \
         -F "variables[DEPLOYMENT_LOGS_PASSWORD]=$CONTAINER_REGISTRY_PASSWORD" \
+        -F "variables[DATABASE_URL]=$DATABASE_URL" \
+        -F "variables[REDIS_URL]=$REDIS_URL" \
+        -F "variables[MILVUS_URI]=$MILVUS_URI" \
+        -F "variables[MILVUS_TOKEN]=$MILVUS_TOKEN" \
+        -F "variables[ALEMPLUS_BASE_URL]=$ALEMPLUS_BASE_URL" \
+        -F "variables[ALEMPLUS_API_KEY]=$ALEMPLUS_API_KEY" \
+        -F "variables[ALEMPLUS_EMBEDDER_MODEL]=$ALEMPLUS_EMBEDDER_MODEL" \
+        -F "variables[ALEMPLUS_LLM_MODEL]=$ALEMPLUS_LLM_MODEL" \
+        -F "variables[LANGFUSE_PUBLIC_KEY]=$LANGFUSE_PUBLIC_KEY" \
+        -F "variables[LANGFUSE_SECRET_KEY]=$LANGFUSE_SECRET_KEY" \
+        -F "variables[LANGFUSE_HOST]=$LANGFUSE_HOST" \
+        -F "variables[TUMAR_DEMO_API_KEY]=$TUMAR_DEMO_API_KEY" \
         https://$CI_SERVER_HOST/api/v4/projects/$ROOT_DEPLOY_TRIGGER_PROJECT/trigger/pipeline
