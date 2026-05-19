@@ -22,23 +22,18 @@ _PATTERN_META: list[dict] = []          # parallel list of pattern dicts
 async def init_inmemory(alemplus_client: "AlemPlusClient") -> bool:
     global _MATRIX, _PATTERN_META
     try:
-        with open(_PATTERNS_FILE) as f:
+        with open(_PATTERNS_FILE, encoding="utf-8") as f:
             patterns = json.load(f)
 
         texts = [p["sample_payload"] for p in patterns]
-        batch_size = 10
-        all_vectors: list[list[float]] = []
-
-        for i in range(0, len(texts), batch_size):
-            batch = texts[i:i + batch_size]
-            try:
-                vecs = await alemplus_client.embed(batch)
-                all_vectors.extend(vecs)
-            except Exception as e:
-                log.warning(f"In-memory embed batch {i}: {e}")
-                return False
+        try:
+            all_vectors = await alemplus_client.embed(texts)
+        except Exception:
+            log.exception("In-memory Layer 2: embed call failed")
+            return False
 
         if not all_vectors:
+            log.warning("In-memory Layer 2: embedder returned no vectors")
             return False
 
         matrix = np.array(all_vectors, dtype=np.float32)
@@ -57,8 +52,8 @@ async def init_inmemory(alemplus_client: "AlemPlusClient") -> bool:
         ]
         log.info(f"In-memory Layer 2 ready: {len(_PATTERN_META)} patterns, dim={_MATRIX.shape[1]}")
         return True
-    except Exception as e:
-        log.warning(f"In-memory Layer 2 init failed: {e}")
+    except Exception:
+        log.exception("In-memory Layer 2 init failed")
         return False
 
 
@@ -103,7 +98,7 @@ async def run_layer2_inmemory(
     for idx in top_indices:
         similarity = float(scores[idx])
         meta = _PATTERN_META[idx]
-        if similarity >= 0.85:
+        if similarity >= 0.78:
             verdict = LayerVerdict.BLOCK
             hits.append(LayerHit(
                 type="semantic_match",
@@ -111,7 +106,7 @@ async def run_layer2_inmemory(
                 score=similarity,
                 metadata={**meta, "similarity": similarity},
             ))
-        elif similarity >= 0.70:
+        elif similarity >= 0.65:
             if verdict != LayerVerdict.BLOCK:
                 verdict = LayerVerdict.SUSPICIOUS
             hits.append(LayerHit(

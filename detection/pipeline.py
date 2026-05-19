@@ -182,6 +182,27 @@ class DetectionPipeline:
                         pass
                 return result
 
+        # If Layer 2 flagged the input as suspicious (grey zone), surface that
+        # in the final verdict instead of silently passing.
+        if r2 is not None and r2.verdict == LayerVerdict.SUSPICIOUS:
+            exp_ru, exp_kk = _get_explanations(layers)
+            result = DetectionResult(
+                verdict=LayerVerdict.SUSPICIOUS,
+                severity=Severity.MEDIUM,
+                layers=layers,
+                highest_layer=2,
+                matched_patterns=matched_patterns,
+                explanation_ru=exp_ru,
+                explanation_kk=exp_kk,
+                total_latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+            )
+            if lf:
+                try:
+                    _langfuse.trace(name="scan_result", output={"verdict": result.verdict, "layer": 2})
+                except Exception:
+                    pass
+            return result
+
         exp_ru, exp_kk = _get_explanations(layers)
         result = DetectionResult(
             verdict=LayerVerdict.PASS,
