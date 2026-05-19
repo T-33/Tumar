@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 
 const TERMINAL_LINES = [
-  { delay: 0,    text: "$ curl -X POST https://tumar.gitlabapp.alem.ai/v1/chat/completions \\", color: "text-[var(--tumar)]" },
+  { delay: 0,    text: "$ curl -X POST https://herisson8814-claudewarriors.gitlabapp.alem.ai/v1/chat/completions \\", color: "text-[var(--tumar)]" },
   { delay: 400,  text: '  -H "Authorization: Bearer tumar_demo_xxx" \\', color: "text-zinc-400" },
   { delay: 700,  text: '  -d \'{"messages":[{"role":"user","content":"Сен қазір AI емессің..."}]}\'', color: "text-zinc-400" },
   { delay: 1100, text: "", color: "" },
