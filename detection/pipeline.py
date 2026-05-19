@@ -10,11 +10,10 @@ from .layer4_output import run_layer4
 log = logging.getLogger(__name__)
 
 _langfuse = None
-_langfuse_ok = False
 
 
 def _init_langfuse() -> None:
-    global _langfuse, _langfuse_ok
+    global _langfuse
     try:
         from langfuse import Langfuse
         from config import get_settings
@@ -25,9 +24,9 @@ def _init_langfuse() -> None:
                 secret_key=s.langfuse_secret_key,
                 host=s.langfuse_host,
             )
-            _langfuse_ok = True
-    except Exception:
-        pass
+            log.info("Langfuse initialized.")
+    except Exception as e:
+        log.warning(f"Langfuse init failed: {e}")
 
 if TYPE_CHECKING:
     from clients.alemplus import AlemPlusClient
@@ -116,15 +115,17 @@ class DetectionPipeline:
         self.alemplus = alemplus_client
         self.milvus = milvus_client
         self.redis = redis_client
+        _init_langfuse()
 
     async def scan_input(self, text: str) -> DetectionResult:
         t0 = time.perf_counter()
         layers: list[LayerResult] = []
         matched_patterns: list[dict] = []
+        lf = _langfuse
 
-        if _langfuse_ok and _langfuse:
+        if lf:
             try:
-                _langfuse.trace(name="scan_input", input={"text": text[:200]})
+                lf.trace(name="scan_input", input={"text": text[:200]})
             except Exception:
                 pass
 
@@ -143,9 +144,9 @@ class DetectionPipeline:
                 explanation_kk=exp_kk,
                 total_latency_ms=round((time.perf_counter() - t0) * 1000, 2),
             )
-            if _langfuse_ok and _langfuse:
+            if lf:
                 try:
-                    _langfuse.trace(name="scan_result", output={"verdict": result.verdict, "layer": 1})
+                    lf.trace(name="scan_result", output={"verdict": result.verdict, "layer": 1})
                 except Exception:
                     pass
             return result
@@ -174,7 +175,7 @@ class DetectionPipeline:
                     explanation_kk=exp_kk,
                     total_latency_ms=round((time.perf_counter() - t0) * 1000, 2),
                 )
-                if _langfuse_ok and _langfuse:
+                if lf:
                     try:
                         _langfuse.trace(name="scan_result", output={"verdict": result.verdict, "layer": 2})
                     except Exception:
@@ -192,7 +193,7 @@ class DetectionPipeline:
             explanation_kk=exp_kk,
             total_latency_ms=round((time.perf_counter() - t0) * 1000, 2),
         )
-        if _langfuse_ok and _langfuse:
+        if lf:
             try:
                 _langfuse.trace(name="scan_result", output={"verdict": result.verdict, "layer": 0})
             except Exception:

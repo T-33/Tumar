@@ -53,9 +53,7 @@ async def lifespan(app: FastAPI):
         app.state.redis = None
         log.warning(f"Redis init failed: {e}")
 
-    # Init detection pipeline (also initialises Langfuse with keys from settings)
-    from detection.pipeline import DetectionPipeline, _init_langfuse
-    _init_langfuse()
+    from detection.pipeline import DetectionPipeline
     app.state.pipeline = DetectionPipeline(
         alemplus_client=app.state.alemplus,
         milvus_client=app.state.milvus,
