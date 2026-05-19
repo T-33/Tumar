@@ -9,7 +9,29 @@
       "mcp__apify__get-actor-run",
       "mcp__apify__get-actor-output",
       "mcp__apify__apify--rag-web-browser",
-      "PowerShell(poetry *)"
+      "PowerShell(poetry *)",
+      "Bash(pip install *)",
+      "Bash(poetry lock *)",
+      "Bash(pip3 --version)",
+      "Bash(python3 -m pip --version)",
+      "Bash(python -m pip --version)",
+      "Bash(python3 -m poetry --version)",
+      "Bash(~/.local/bin/poetry --version)",
+      "Bash(python3 -c \"import sys; print\\(sys.version, sys.executable\\)\")",
+      "Bash(python3 -c \"import fastapi; print\\('fastapi ok'\\)\")",
+      "Bash(dnf list *)",
+      "Bash(sudo dnf install -y python3-pip)",
+      "Bash(python3 -m ensurepip --upgrade)",
+      "Bash(python3 -m pip install poetry --quiet)",
+      "Bash(~/.local/bin/poetry config *)",
+      "Bash(~/.local/bin/poetry lock *)",
+      "Bash(python3 -m pip install fastapi uvicorn httpx pydantic pydantic-settings sqlalchemy asyncpg alembic redis pymilvus orjson langfuse python-multipart)",
+      "Bash(python3 -m pip install fastapi httpx alembic langfuse)",
+      "Bash(python3 -c ' *)",
+      "Bash(npm --version)",
+      "Bash(npx create-next-app@15 frontend --typescript --tailwind --app --eslint --no-src-dir --import-alias \"@/*\" --yes)",
+      "Bash(npm run *)",
+      "Bash(git add *)"
     ]
   }
 }

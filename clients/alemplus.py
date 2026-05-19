@@ -1,0 +1,41 @@
+import httpx
+from config import get_settings
+
+
+class AlemPlusClient:
+    def __init__(self):
+        settings = get_settings()
+        self._client = httpx.AsyncClient(
+            base_url=settings.alemplus_base_url,
+            headers={"Authorization": f"Bearer {settings.alemplus_api_key}"},
+            timeout=30.0,
+        )
+        self._embedder_model = settings.alemplus_embedder_model
+        self._llm_model = settings.alemplus_llm_model
+
+    async def embed(self, texts: list[str]) -> list[list[float]]:
+        r = await self._client.post(
+            "/embeddings",
+            json={"input": texts, "model": self._embedder_model},
+        )
+        r.raise_for_status()
+        data = r.json()
+        return [item["embedding"] for item in data["data"]]
+
+    async def chat_completion(self, body: dict) -> dict:
+        r = await self._client.post("/chat/completions", json=body)
+        r.raise_for_status()
+        return r.json()
+
+    async def close(self):
+        await self._client.aclose()
+
+
+_client: AlemPlusClient | None = None
+
+
+def get_alemplus_client() -> AlemPlusClient:
+    global _client
+    if _client is None:
+        _client = AlemPlusClient()
+    return _client
