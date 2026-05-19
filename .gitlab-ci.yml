@@ -28,6 +28,7 @@ build_image:
         fi
       }
       override_env ALEMPLUS_API_KEY "$ALEMPLUS_API_KEY"
+      override_env ALEMPLUS_EMBEDDER_API_KEY "$ALEMPLUS_EMBEDDER_API_KEY"
       override_env ALEMPLUS_BASE_URL "$ALEMPLUS_BASE_URL"
       override_env ALEMPLUS_EMBEDDER_MODEL "$ALEMPLUS_EMBEDDER_MODEL"
       override_env ALEMPLUS_LLM_MODEL "$ALEMPLUS_LLM_MODEL"
@@ -78,6 +79,7 @@ deploy:
         -F "variables[MILVUS_PASSWORD]=$MILVUS_PASSWORD" \
         -F "variables[ALEMPLUS_BASE_URL]=$ALEMPLUS_BASE_URL" \
         -F "variables[ALEMPLUS_API_KEY]=$ALEMPLUS_API_KEY" \
+        -F "variables[ALEMPLUS_EMBEDDER_API_KEY]=$ALEMPLUS_EMBEDDER_API_KEY" \
         -F "variables[ALEMPLUS_EMBEDDER_MODEL]=$ALEMPLUS_EMBEDDER_MODEL" \
         -F "variables[ALEMPLUS_LLM_MODEL]=$ALEMPLUS_LLM_MODEL" \
         -F "variables[LANGFUSE_PUBLIC_KEY]=$LANGFUSE_PUBLIC_KEY" \

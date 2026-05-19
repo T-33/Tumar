@@ -26,6 +26,7 @@ class Settings(BaseSettings):
     # AlemPlus
     alemplus_base_url: str = "https://api.alem.ai/v1"
     alemplus_api_key: str = ""
+    alemplus_embedder_api_key: str = ""  # separate key for embedder; falls back to alemplus_api_key
     alemplus_embedder_model: str = "embedder"
     alemplus_llm_model: str = "alemllm"
 

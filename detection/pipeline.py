@@ -9,13 +9,25 @@ from .layer4_output import run_layer4
 
 log = logging.getLogger(__name__)
 
-try:
-    from langfuse import Langfuse
-    _langfuse = Langfuse()
-    _langfuse_ok = True
-except Exception:
-    _langfuse = None
-    _langfuse_ok = False
+_langfuse = None
+_langfuse_ok = False
+
+
+def _init_langfuse() -> None:
+    global _langfuse, _langfuse_ok
+    try:
+        from langfuse import Langfuse
+        from config import get_settings
+        s = get_settings()
+        if s.langfuse_public_key:
+            _langfuse = Langfuse(
+                public_key=s.langfuse_public_key,
+                secret_key=s.langfuse_secret_key,
+                host=s.langfuse_host,
+            )
+            _langfuse_ok = True
+    except Exception:
+        pass
 
 if TYPE_CHECKING:
     from clients.alemplus import AlemPlusClient
