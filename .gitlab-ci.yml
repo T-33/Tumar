@@ -15,6 +15,20 @@ build_image:
   only:
     - main
   script:
+    # Write runtime env vars into .env so the container picks them up via pydantic_settings
+    - |
+      printf 'ALEMPLUS_API_KEY=%s\n' "$ALEMPLUS_API_KEY" > .env
+      printf 'ALEMPLUS_BASE_URL=%s\n' "$ALEMPLUS_BASE_URL" >> .env
+      printf 'ALEMPLUS_EMBEDDER_MODEL=%s\n' "$ALEMPLUS_EMBEDDER_MODEL" >> .env
+      printf 'ALEMPLUS_LLM_MODEL=%s\n' "$ALEMPLUS_LLM_MODEL" >> .env
+      printf 'DATABASE_URL=%s\n' "$DATABASE_URL" >> .env
+      printf 'REDIS_URL=%s\n' "$REDIS_URL" >> .env
+      printf 'MILVUS_URI=%s\n' "$MILVUS_URI" >> .env
+      printf 'MILVUS_TOKEN=%s\n' "$MILVUS_TOKEN" >> .env
+      printf 'LANGFUSE_PUBLIC_KEY=%s\n' "$LANGFUSE_PUBLIC_KEY" >> .env
+      printf 'LANGFUSE_SECRET_KEY=%s\n' "$LANGFUSE_SECRET_KEY" >> .env
+      printf 'LANGFUSE_HOST=%s\n' "$LANGFUSE_HOST" >> .env
+      printf 'TUMAR_DEMO_API_KEY=%s\n' "$TUMAR_DEMO_API_KEY" >> .env
     # Build образа и сохранение в Registry
     - docker login -u $CONTAINER_REGISTRY_USER -p $CONTAINER_REGISTRY_PASSWORD $CI_REGISTRY
     - docker build -t $DOCKER_IMAGE:$CI_COMMIT_SHORT_SHA .
