@@ -1,9 +1,48 @@
+# Python
 __pycache__/
-*.pyc
-.env
-frontend/node_modules/
-frontend/out/
-frontend/.next/
+*.py[cod]
 *.egg-info/
+*.egg
 .venv/
+venv/
 dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.pyo
+
+# Environment / secrets
+.env.*
+!.env.example
+!.env
+
+# Node / Next.js
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/coverage/
+frontend/.pnpm-debug.log*
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/.vercel
+frontend/*.tsbuildinfo
+frontend/next-env.d.ts
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Docker
+*.log
+applogs/
+
+# Misc
+*.pem
