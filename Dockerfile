@@ -30,6 +30,7 @@ COPY db/ ./db/
 COPY routers/ ./routers/
 COPY patterns/ ./patterns/
 COPY utils/ ./utils/
+COPY gandalf/ ./gandalf/
 
 RUN mkdir -p /applogs
 
