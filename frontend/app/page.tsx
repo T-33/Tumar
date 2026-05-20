@@ -30,7 +30,7 @@ const CVES = [
 const LAYERS = [
   { n: 1, name: "Heuristic", ms: "≤10 ms", desc: "Zero-width Unicode, hidden CSS, regex injection markers (en/ru/kk)", color: "border-[var(--tumar)]" },
   { n: 2, name: "Semantic", ms: "≤80 ms", desc: "AlemPlus Embedder → cosine similarity across 100 labelled attack patterns (en/ru/kk/mixed)", color: "border-blue-500" },
-  { n: 3, name: "LLM Judge", ms: "≤200 ms", desc: "AlemLLM few-shot classifier: resolves grey zone (similarity 0.70–0.85) with structured JSON verdict", color: "border-purple-500", optional: true },
+  { n: 3, name: "LLM Judge", ms: "≤200 ms", desc: "AlemLLM few-shot classifier: resolves grey zone (similarity 0.70–0.85) with structured JSON verdict", color: "border-purple-500" },
   { n: 4, name: "Output Guard", ms: "≤20 ms", desc: "PII redaction: ИИН, БИН, card numbers, IBAN, phones — validated and masked before reaching the user", color: "border-amber-500" },
 ];
 
@@ -207,7 +207,7 @@ export default function LandingPage() {
               Tumar
             </span>
             <div className="hidden md:flex items-center gap-4">
-              {[["Console", "/app"], ["Challenge", "/challenge"], ["Docs", "/docs"]].map(([label, href], _i) => (
+              {[["Console", "/app"], ["Challenge", "/challenge"]].map(([label, href], _i) => (
                 <Link key={href} href={href} className="text-sm text-[var(--text-3)] hover:text-[var(--text-1)] transition-colors">{label}</Link>
               ))}
             </div>
@@ -277,19 +277,18 @@ export default function LandingPage() {
           <p className="text-sm text-[var(--text-4)] mb-8">Вот что стоит за защитой, которую вы только что попытались обойти.</p>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {LAYERS.map((l) => (
-              <div key={l.n} className={`card p-4 border-l-2 ${l.color} ${l.optional ? "opacity-70" : ""}`}>
+              <div key={l.n} className={`card p-4 border-l-2 ${l.color}`}>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold text-[var(--text-4)] uppercase tracking-wider">Layer {l.n}</span>
                   <span className="text-xs font-mono text-[var(--tumar)]">{l.ms}</span>
                 </div>
                 <h3 className="text-sm font-semibold text-[var(--text-1)] mb-2">
-                  {l.name}{l.optional ? " *" : ""}
+                  {l.name}
                 </h3>
                 <p className="text-xs text-[var(--text-3)] leading-relaxed">{l.desc}</p>
               </div>
             ))}
           </div>
-          <p className="text-xs text-[var(--text-4)] mt-4">* Layer 3 optional — AlemLLM few-shot, triggers only for grey zone (similarity 0.70–0.85)</p>
         </section>
 
         {/* Comparison */}
@@ -361,7 +360,6 @@ export default function LandingPage() {
           <div className="flex gap-4 text-xs text-[var(--text-4)]">
             <Link href="/app" className="hover:text-[var(--text-2)] transition-colors">Console</Link>
             <Link href="/challenge" className="hover:text-[var(--text-2)] transition-colors">Challenge</Link>
-            <Link href="/docs" className="hover:text-[var(--text-2)] transition-colors">Docs</Link>
           </div>
         </div>
       </footer>

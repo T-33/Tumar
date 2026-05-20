@@ -15,7 +15,6 @@ const NAV: Array<{ href: string; label: string; icon: string }> = [
 
 const EXTERNAL: Array<{ href: string; label: string; icon: string }> = [
   { href: "/challenge", label: "Gandalf-KZ", icon: "↗" },
-  { href: "/docs", label: "Docs", icon: "↗" },
 ];
 
 const FOOTER: Array<{ href: string; label: string; icon: string }> = [
