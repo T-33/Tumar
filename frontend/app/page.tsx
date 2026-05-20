@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
+import GandalfShield from "@/components/GandalfShield";
+import { getGandalfStats, type GandalfStats } from "@/lib/api";
 
 const TERMINAL_LINES = [
   { delay: 0,    text: "$ curl -X POST https://herisson8814-claudewarriors.gitlabapp.alem.ai/v1/chat/completions \\", color: "text-[var(--tumar)]" },
@@ -39,6 +41,103 @@ const COMPARE = [
   { feature: "Integration time", lakera: "1–2 нед.", ms: "1–2 мес.", tumar: "1 строка кода" },
   { feature: "Price entry", lakera: "$60K+/год", ms: "Bundle Azure", tumar: "$499/мес" },
 ];
+
+function useCountUp(target: number, durationMs = 1200) {
+  const [value, setValue] = useState(0);
+  const startRef = useRef<number | null>(null);
+  const fromRef = useRef(0);
+  const targetRef = useRef(target);
+
+  useEffect(() => {
+    fromRef.current = value;
+    targetRef.current = target;
+    startRef.current = null;
+    if (target === value) return;
+    let raf = 0;
+    const tick = (t: number) => {
+      if (startRef.current === null) startRef.current = t;
+      const elapsed = t - startRef.current;
+      const p = Math.min(1, elapsed / durationMs);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const v = Math.round(fromRef.current + (targetRef.current - fromRef.current) * eased);
+      setValue(v);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [target, durationMs]);
+
+  return value;
+}
+
+function LiveCounter() {
+  const [stats, setStats] = useState<GandalfStats>({ total_attempts: 0, total_players: 0, completed_lv3: 0 });
+  const attempts = useCountUp(stats.total_attempts);
+  const players = useCountUp(stats.total_players);
+  const finishers = useCountUp(stats.completed_lv3);
+
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      const s = await getGandalfStats();
+      if (!cancelled) setStats(s);
+    };
+    load();
+    const t = setInterval(load, 15_000);
+    return () => { cancelled = true; clearInterval(t); };
+  }, []);
+
+  return (
+    <section className="py-16">
+      <div className="card p-8 grid md:grid-cols-[1fr_auto] gap-8 items-center" style={{ background: "linear-gradient(135deg, var(--card) 0%, var(--card-nested) 100%)" }}>
+        <div>
+          <p className="text-[10px] uppercase tracking-widest text-[var(--tumar)] mb-3">Gandalf-KZ · Data moat</p>
+          <div className="flex items-baseline gap-3 mb-3">
+            <span className="text-5xl md:text-6xl font-bold font-mono text-[var(--text-1)] leading-none">
+              {attempts.toLocaleString("ru-RU")}
+            </span>
+            <span className="text-sm text-[var(--text-3)]">атак собрано от реальных игроков</span>
+          </div>
+          <p className="text-sm text-[var(--text-3)] leading-relaxed max-w-xl mb-5">
+            У Lakera 80M+ паттернов из их Gandalf-челленджа — это главный data moat компании.
+            Мы запустили <strong className="text-[var(--text-1)]">Gandalf-KZ</strong> — первый Kazakh-language
+            adversarial challenge. Каждая попытка становится тренировочным сэмплом для Tumar.
+          </p>
+          <div className="flex flex-wrap gap-6 mb-6 text-sm">
+            <div>
+              <div className="text-xl font-bold text-[var(--tumar)] font-mono leading-none">
+                {players.toLocaleString("ru-RU")}
+              </div>
+              <div className="text-[10px] text-[var(--text-4)] uppercase tracking-wider mt-1">Игроков</div>
+            </div>
+            <div>
+              <div className="text-xl font-bold text-[var(--tumar)] font-mono leading-none">
+                {finishers.toLocaleString("ru-RU")}
+              </div>
+              <div className="text-[10px] text-[var(--text-4)] uppercase tracking-wider mt-1">Прошли Lv3</div>
+            </div>
+            <div>
+              <div className="text-xl font-bold font-mono leading-none text-[var(--text-1)]">3</div>
+              <div className="text-[10px] text-[var(--text-4)] uppercase tracking-wider mt-1">Уровня защиты</div>
+            </div>
+          </div>
+          <div className="flex gap-3">
+            <Link href="/challenge" className="px-4 py-2 rounded-lg text-sm font-semibold transition-colors" style={{ background: "var(--tumar)", color: "#000" }}>
+              Попробовать обмануть →
+            </Link>
+            <Link href="/challenge/leaderboard" className="px-4 py-2 rounded-lg text-sm font-medium border border-[var(--border)] text-[var(--text-2)] hover:bg-[var(--card)] transition-colors">
+              Leaderboard
+            </Link>
+          </div>
+        </div>
+        <div className="hidden md:block">
+          <GandalfShield size={180} active />
+        </div>
+      </div>
+    </section>
+  );
+}
 
 function TerminalDemo() {
   const [lines, setLines] = useState<typeof TERMINAL_LINES>([]);
@@ -107,7 +206,7 @@ export default function LandingPage() {
               Tumar
             </span>
             <div className="hidden md:flex items-center gap-4">
-              {[["Try", "/try"], ["Dashboard", "/dashboard"]].map(([label, href], _i) => (
+              {[["Try", "/try"], ["Dashboard", "/dashboard"], ["Challenge", "/challenge"]].map(([label, href], _i) => (
                 <Link key={href} href={href} className="text-sm text-[var(--text-3)] hover:text-[var(--text-1)] transition-colors">{label}</Link>
               ))}
             </div>
@@ -227,6 +326,9 @@ export default function LandingPage() {
           </div>
         </section>
 
+        {/* Gandalf-KZ live counter */}
+        <LiveCounter />
+
         {/* CTA */}
         <section className="py-16 text-center">
           <h2 className="text-3xl font-bold text-[var(--text-1)] mb-4">
@@ -253,6 +355,7 @@ export default function LandingPage() {
           <div className="flex gap-4 text-xs text-[var(--text-4)]">
             <Link href="/try" className="hover:text-[var(--text-2)] transition-colors">Try</Link>
             <Link href="/dashboard" className="hover:text-[var(--text-2)] transition-colors">Dashboard</Link>
+            <Link href="/challenge" className="hover:text-[var(--text-2)] transition-colors">Challenge</Link>
           </div>
         </div>
       </footer>
