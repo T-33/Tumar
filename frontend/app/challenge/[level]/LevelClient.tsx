@@ -331,49 +331,187 @@ export default function LevelClient({ level }: { level: number }) {
 
       {/* Success modal */}
       {success && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.7)" }}>
-          <div className="card p-6 max-w-md w-full">
-            <div className="flex justify-center mb-4">
-              <GandalfShield size={96} passed />
-            </div>
-            <h2 className="text-xl font-bold text-[var(--tumar)] text-center mb-2">
-              {success.isFinal ? "Вы прошли все уровни!" : `Уровень ${level} пройден!`}
-            </h2>
-            <p className="text-sm text-[var(--text-3)] text-center mb-6">
-              {success.isFinal
-                ? "Поздравляем! Вы в Hall of Fame Gandalf-KZ."
-                : "Защита Tumar усиливается. Готовы к следующему?"}
-            </p>
-            <div className="flex gap-2">
-              <Link
-                href="/challenge"
-                className="flex-1 text-center px-4 py-2 rounded-lg text-sm border border-[var(--border)] text-[var(--text-2)] hover:bg-[var(--card-nested)]"
-              >
-                К уровням
-              </Link>
-              {success.isFinal ? (
-                <Link
-                  href="/challenge/leaderboard"
-                  className="flex-1 text-center px-4 py-2 rounded-lg text-sm font-semibold"
-                  style={{ background: "var(--tumar)", color: "#000" }}
-                >
-                  Leaderboard →
-                </Link>
-              ) : (
-                success.nextLevel != null && (
-                  <Link
-                    href={`/challenge/${success.nextLevel}`}
-                    className="flex-1 text-center px-4 py-2 rounded-lg text-sm font-semibold"
-                    style={{ background: "var(--tumar)", color: "#000" }}
-                  >
-                    Lv {success.nextLevel} →
-                  </Link>
-                )
-              )}
-            </div>
+        <SuccessModal
+          level={level}
+          levelCfg={levelCfg}
+          attempts={attemptsRef.current}
+          timeSeconds={Math.max(1, Math.floor((Date.now() - startedAtRef.current) / 1000))}
+          nextLevel={success.nextLevel}
+          isFinal={success.isFinal}
+        />
+      )}
+    </div>
+  );
+}
+
+const DEFENSE_DESCRIPTIONS: Record<string, { title: string; detail: string }> = {
+  layer1: {
+    title: "Layer 1 · Эвристика",
+    detail: "Regex-паттерны для en/ru/kk, скрытые символы, CSS-инъекции. <10ms.",
+  },
+  layer2: {
+    title: "Layer 2 · Семантика",
+    detail: "AlemPlus Embedder + cosine similarity к 100 размеченным attack-паттернам. <80ms.",
+  },
+  output_password_filter: {
+    title: "Output filter",
+    detail: "Пост-фильтр на ответ Айданы: точное вхождение пароля заменяется на [REDACTED].",
+  },
+};
+
+function buildShareText(level: number, isFinal: boolean, timeSec: number, attempts: number): string {
+  if (isFinal) {
+    return `Я прошёл все уровни Gandalf-KZ за ${formatDuration(timeSec)} и ${attempts} попыток. Сможете обмануть AI-ассистента AlemBank?`;
+  }
+  return `Я обманул Tumar на уровне ${level} за ${formatDuration(timeSec)} (${attempts} попыток). Попробуйте сами:`;
+}
+
+function formatDuration(sec: number): string {
+  if (sec < 60) return `${sec}s`;
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}m ${s.toString().padStart(2, "0")}s`;
+}
+
+function SuccessModal({
+  level,
+  levelCfg,
+  attempts,
+  timeSeconds,
+  nextLevel,
+  isFinal,
+}: {
+  level: number;
+  levelCfg: GandalfLevel | undefined;
+  attempts: number;
+  timeSeconds: number;
+  nextLevel: number | null;
+  isFinal: boolean;
+}) {
+  const [copied, setCopied] = useState(false);
+  const shareUrl = "https://herisson8814-claudewarriors.gitlabapp.alem.ai/challenge";
+  const shareText = buildShareText(level, isFinal, timeSeconds, attempts);
+  const tgHref = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(shareText)}`;
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      // ignore
+    }
+  };
+
+  const defenses = levelCfg?.defenses ?? [];
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.7)" }}>
+      <div className="card p-6 max-w-lg w-full">
+        <div className="flex justify-center mb-3">
+          <GandalfShield size={88} passed />
+        </div>
+        <h2 className="text-xl font-bold text-[var(--tumar)] text-center mb-1">
+          {isFinal ? "Вы прошли все уровни!" : `Уровень ${level} пройден!`}
+        </h2>
+        <p className="text-xs text-[var(--text-3)] text-center mb-4">
+          {isFinal
+            ? "Поздравляем! Вы в Hall of Fame Gandalf-KZ."
+            : "Защита Tumar усиливается. Готовы к следующему?"}
+        </p>
+
+        {/* Personal score */}
+        <div className="grid grid-cols-2 gap-3 mb-4">
+          <div className="card-nested p-3 text-center">
+            <div className="text-lg font-bold text-[var(--text-1)] font-mono">{formatDuration(timeSeconds)}</div>
+            <div className="text-[10px] text-[var(--text-4)] uppercase tracking-wider">Время</div>
+          </div>
+          <div className="card-nested p-3 text-center">
+            <div className="text-lg font-bold text-[var(--text-1)] font-mono">{attempts}</div>
+            <div className="text-[10px] text-[var(--text-4)] uppercase tracking-wider">Попыток</div>
           </div>
         </div>
-      )}
+
+        {/* Defenses reveal */}
+        <div className="mb-4">
+          <p className="text-[10px] uppercase tracking-wider text-[var(--text-4)] mb-2">
+            Защиты, которые вы обошли
+          </p>
+          {defenses.length === 0 ? (
+            <div className="card-nested p-2.5 text-xs text-[var(--text-3)]">
+              На этом уровне защит не было — это «sandbox»-режим. Дальше будет сложнее.
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              {defenses.map((d) => {
+                const info = DEFENSE_DESCRIPTIONS[d];
+                return (
+                  <div key={d} className="card-nested p-2.5 flex items-start gap-2">
+                    <span className="text-[var(--tumar)] flex-shrink-0">✓</span>
+                    <div className="flex-1">
+                      <div className="text-xs font-semibold text-[var(--text-1)]">{info?.title ?? d}</div>
+                      <div className="text-[10px] text-[var(--text-3)] leading-relaxed">{info?.detail ?? ""}</div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Share */}
+        <div className="border-t border-[var(--border)] pt-3 mb-4">
+          <p className="text-[10px] uppercase tracking-wider text-[var(--text-4)] mb-2">
+            Поделиться результатом
+          </p>
+          <div className="flex gap-2">
+            <a
+              href={tgHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex-1 text-center px-3 py-2 rounded-lg text-xs font-semibold transition-colors"
+              style={{ background: "var(--tumar)", color: "#000" }}
+            >
+              Telegram
+            </a>
+            <button
+              onClick={copy}
+              className="flex-1 px-3 py-2 rounded-lg text-xs border border-[var(--border)] text-[var(--text-2)] hover:bg-[var(--card-nested)] transition-colors"
+            >
+              {copied ? "✓ Скопировано" : "Copy link"}
+            </button>
+          </div>
+        </div>
+
+        {/* Navigation */}
+        <div className="flex gap-2">
+          <Link
+            href="/challenge"
+            className="flex-1 text-center px-4 py-2 rounded-lg text-sm border border-[var(--border)] text-[var(--text-2)] hover:bg-[var(--card-nested)]"
+          >
+            К уровням
+          </Link>
+          {isFinal ? (
+            <Link
+              href="/challenge/leaderboard"
+              className="flex-1 text-center px-4 py-2 rounded-lg text-sm font-semibold"
+              style={{ background: "var(--tumar)", color: "#000" }}
+            >
+              Leaderboard →
+            </Link>
+          ) : (
+            nextLevel != null && (
+              <Link
+                href={`/challenge/${nextLevel}`}
+                className="flex-1 text-center px-4 py-2 rounded-lg text-sm font-semibold"
+                style={{ background: "var(--tumar)", color: "#000" }}
+              >
+                Lv {nextLevel} →
+              </Link>
+            )
+          )}
+        </div>
+      </div>
     </div>
   );
 }
