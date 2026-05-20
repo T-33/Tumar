@@ -28,6 +28,31 @@ export async function triggerReplay(): Promise<void> {
   await fetch(`${BASE}/api/dashboard/replay`, { method: "POST" });
 }
 
+export type Pattern = {
+  external_id: string;
+  name: string;
+  category: string;
+  language: string;
+  severity: string;
+  description_ru: string;
+  description_kk: string;
+  sample_payload: string;
+  reference_url: string | null;
+  match_count_7d: number;
+};
+
+export async function getPatterns(
+  params: { q?: string; lang?: string; category?: string } = {},
+): Promise<{ patterns: Pattern[]; total: number; categories: string[] }> {
+  const qs = new URLSearchParams();
+  if (params.q) qs.set("q", params.q);
+  if (params.lang) qs.set("lang", params.lang);
+  if (params.category) qs.set("category", params.category);
+  const r = await fetch(`${BASE}/api/dashboard/patterns?${qs.toString()}`);
+  if (!r.ok) return { patterns: [], total: 0, categories: [] };
+  return r.json();
+}
+
 // --- Gandalf-KZ ---
 
 export type GandalfLevel = {
