@@ -210,11 +210,20 @@ def health():
     return {"status": "ok", "service": "tumar"}
 
 
-from routers import v1_proxy, dashboard, try_playground, gandalf
-app.include_router(v1_proxy.router)
-app.include_router(dashboard.router)
-app.include_router(try_playground.router)
-app.include_router(gandalf.router)
+# Each router is registered defensively: an import or routing error in one
+# module must not take down the rest of the API or the static frontend.
+def _register_router(module_name: str) -> None:
+    try:
+        import importlib
+        mod = importlib.import_module(f"routers.{module_name}")
+        app.include_router(mod.router)
+        log.info(f"Router {module_name} registered.")
+    except Exception as e:
+        log.error(f"Failed to register router {module_name}: {e}")
+
+
+for _name in ("v1_proxy", "dashboard", "try_playground", "gandalf"):
+    _register_router(_name)
 
 if os.path.exists("static"):
     app.mount("/", StaticFiles(directory="static", html=True), name="static")
