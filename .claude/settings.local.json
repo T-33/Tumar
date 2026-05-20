@@ -61,7 +61,20 @@
       "Bash(git *)",
       "WebFetch(domain:herisson8814-claudewarriors.gitlabapp.alem.ai)",
       "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\('count:', len\\(d\\)\\); print\\('first:', json.dumps\\(d[0], ensure_ascii=False\\)[:200] if d else 'empty'\\)\")",
-      "Bash(python -c \"import json; d=json.load\\(open\\('/tmp/events.json'\\)\\); print\\('count:', len\\(d\\)\\)\")"
+      "Bash(python -c \"import json; d=json.load\\(open\\('/tmp/events.json'\\)\\); print\\('count:', len\\(d\\)\\)\")",
+      "Bash(sudo -n true)",
+      "Bash(ls -ld /applogs)",
+      "Bash(python -c ' *)",
+      "Bash(python -c \"import main; print\\('main imports OK'\\)\")",
+      "Bash(python -m uvicorn --version)",
+      "Bash(pip show *)",
+      "Bash(python -c \"import fastapi, httpx, pydantic_settings, redis\")",
+      "Bash(python3 -m json.tool)",
+      "Bash(python3 -m json.tool --no-ensure-ascii)",
+      "Bash(python3 -c \"import sys, json; events = json.load\\(sys.stdin\\); [print\\(e.get\\('verdict'\\), '|', e.get\\('input_preview',''\\)[:60]\\) for e in \\(events if isinstance\\(events, list\\) else events.get\\('events', []\\)\\)]\")",
+      "Bash(ls -la *.md)",
+      "Bash(ls -la scripts/ migrations/)",
+      "Bash(ls -la screenshots/)"
     ]
   }
 }
