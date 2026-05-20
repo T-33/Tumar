@@ -2,75 +2,66 @@
 
 Master orientation file for AI assistants working on this repo.
 
-> **Project:** AlemPlus Hackathon 2026 entry — "Build your AI startup in 2 days"
-> **Status:** Open Day — 2026-05-18. Idea not yet chosen.
-> **Hard deadline:** Project submission **2026-05-20 14:00** (Astana). Demo Day **2026-05-22**.
+> **Project:** Tumar — LLM firewall for sovereign AI in Kazakhstan
+> **Context:** AlemPlus Hackathon 2026 entry, AI-in-Cybersecurity track
+> **Demo Day:** 2026-05-22 15:30 Astana
 
 ---
 
-## 1. What this project is
+## What this project is
 
-A 48-hour MVP of an AI startup built on the AlemPlus platform. Whatever idea is chosen must satisfy:
+Tumar is a production-grade AI security proxy that protects LLM applications from prompt injection, jailbreaks, and PII leakage. Targets banks and the public sector in Kazakhstan.
 
-- Solves a real, specific user/business problem.
-- AI is **core** to the value (not a chat wrapper, not a Telegram bot with no logic).
-- Built during the hackathon (no pre-existing repo).
-- Code lives in **AlemPlus GitLab** (`https://a1-gitlab3.alem.ai/`).
-- Deployed in the **AlemPlus Kubernetes cluster** with a working public demo at `https://<gitlab-login>-<project>.gitlabapp.alem.ai`.
-- Uses **≥ 3 AlemPlus tools** (see `ALEMPLUS_TOOLS.md`).
-- Published on the AlemPlus Showcase before the deadline.
+Three surfaces:
+1. **Guard** — `POST /v1/chat/completions` (OpenAI-compatible) and `POST /v1/scan` (direct text scan)
+2. **Dashboard** (`/dashboard`) — security operations UI: KPI tiles, event feed, scan details
+3. **Gandalf-KZ** (`/challenge`) — public adversarial challenge that crowdsources attacks (data moat)
 
-For the full rule set and disqualifiers, see [`HACKATHON.md`](./HACKATHON.md).
+## Documentation map
 
-## 2. Documentation map
+| File | Purpose |
+|---|---|
+| `CLAUDE.md` | This file — orientation |
+| `README.md` | Product one-pager (live demo URL, layer summary, integration snippet) |
+| `ROADMAP.md` | Single source of truth for what's done and what's next |
+| `PITCH_DECK.md` | Slide-by-slide structure for Demo Day |
+| `.gitlab-ci.yml` | Build → push → trigger external deploy pipeline |
+| `Dockerfile` | Multi-stage: Next.js frontend → Python runtime, port 80 |
 
-| File | What it has |
-|------|-------------|
-| `CLAUDE.md` | This file — orientation + what's where. |
-| `HACKATHON.md` | Rules, judging criteria, timeline, disqualifiers, prize fund. |
-| `ALEMPLUS_TOOLS.md` | Catalogue of every AlemPlus service, with how to access and pick ≥3. |
-| `DEPLOYMENT.md` | GitLab CI/CD + Kubernetes deployment recipe, including `.gitlab-ci.yml` skeleton, port/log requirements, logs sidecar auth. |
-| `PITCH_DECK.md` | Slide-by-slide structure for the Demo Day deck. |
-| `.gitlab-ci.yml.example` | Drop-in template for the AlemPlus pipeline. Copy to `.gitlab-ci.yml`. |
+## Hard constraints
 
-Once an idea is chosen, add:
-- `README.md` — product one-pager (problem, solution, demo URL, team).
-- `ARCHITECTURE.md` — how the components fit, which AlemPlus tools are wired where.
+- **Container port:** 80
+- **Logs:** write to `/applogs/app.logs` (sidecar mounts this path)
+- **Resource ceiling:** 2 CPU, 4 GB RAM per container
+- **Demo URL:** must be publicly reachable, no login wall
+- **AlemPlus tools used:** AlemLLM, AlemPlus Embedder, NocoDB, Redis, Langfuse (≥3 required by rules)
 
-## 3. Constraints any assistant must respect
+## Detection stack (in execution order)
 
-- **Container port:** must be **80**.
-- **Logs:** write to `/applogs/app.logs` (not stdout) so the auto-attached sidecar can serve them.
-- **Resource ceiling per container:** 2 CPU, 4 GB RAM.
-- **Demo URL:** must be publicly reachable — jury cannot log in to see it. Any auth must have a guest/demo account, or the gated parts must not block the core flow.
-- **AlemPlus tool count:** track which tools are used; we must hit ≥3 and have screenshots of each for the pitch deck ("AlemPlus Tools" slide).
-- **Showcase publication:** must happen before 2026-05-20 14:00, even if moderation finishes later.
+| Layer | What | Latency p99 |
+|---|---|---|
+| Layer 1 — Heuristic | Regex (en/ru/kk), zero-width Unicode, hidden CSS, base64 markers | ≤10 ms |
+| Layer 2 — Semantic | AlemPlus Embedder + cosine over 100 patterns, TF-IDF fallback | ≤80 ms |
+| Layer 3 — LLM Judge | AlemLLM few-shot classifier for grey zone (similarity 0.70–0.85) | ≤300 ms |
+| Layer 4 — Output Guard | PII redaction: ИИН, BIN, card, IBAN, phone | ≤20 ms |
 
-## 4. How to work with this repo
+## Working principles
 
-- **Tooling preference:** documentation in Markdown, code in whatever serves the MVP fastest. Speed > elegance for 48 hours.
-- **Don't add features** the demo doesn't need. Jury watches 3 minutes — focus on one golden path.
-- **Don't deploy outside AlemPlus.** Vercel/Render/etc. = disqualified ("solutions without AlemPlus tools").
-- **Track AlemPlus-tool usage in `ARCHITECTURE.md`** as you wire each one, with the exact endpoint/account so the pitch deck "Tools" slide writes itself.
+- **Quality over deadline:** the hackathon ship date has cleared. Focus on production-grade polish, not shortcuts.
+- **Test on prod after every push:** rolling deploy is fast; verify each change end-to-end before moving on.
+- **Defensive defaults:** each subsystem (Redis, NocoDB, AlemLLM, Embedder) must degrade gracefully when its dependency is unreachable.
+- **One block at a time:** stop after each ROADMAP block and confirm with a real test before starting the next.
 
-## 5. Judging (5 points each)
+## Live URLs
 
-1. Technical implementation
-2. Market analysis & problem relevance
-3. UX / UI / user experience
-4. Pitch & presentation
+- Landing: https://herisson8814-claudewarriors.gitlabapp.alem.ai/
+- Playground: `/try/`
+- Dashboard: `/dashboard/`
+- Challenge: `/challenge/`, `/challenge/1/`, `/challenge/2/`, `/challenge/3/`, `/challenge/leaderboard/`
+- API docs: `/docs`
+- Health: `/health`
 
-Every decision should be defensible on at least one of these axes.
+## Demo credentials
 
-## 6. State of play (update this section!)
-
-- [ ] Idea / track chosen
-- [ ] Team name set in AlemPlus profile (`<TeamName> Hackathon`)
-- [ ] AlemPlus profile moderated/approved
-- [ ] GitLab project created on `a1-gitlab3.alem.ai`
-- [ ] `CONTAINER_REGISTRY_USER` / `CONTAINER_REGISTRY_PASSWORD` set in GitLab CI/CD vars
-- [ ] `.gitlab-ci.yml` committed; first pipeline green
-- [ ] Demo URL live on `*.gitlabapp.alem.ai`
-- [ ] ≥3 AlemPlus tools integrated (list them here as you go)
-- [ ] Showcase publication submitted
-- [ ] Pitch deck PDF finalized
+- API key: `tumar-demo-2026` (Bearer)
+- Demo passwords for Gandalf: see `DEMO_CHEATSHEET.md` (gitignored, not in repo)
