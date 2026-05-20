@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AttackCard } from "@/components/attack-card";
+import { EventDrawer } from "@/components/event-drawer";
 import LiveChart from "@/components/LiveChart";
 import { getEvents, getStats, triggerReplay } from "@/lib/api";
 import type { AttackEvent, DashboardStats } from "@/lib/types";
@@ -43,6 +44,7 @@ export default function OverviewPage() {
   const [live, setLive] = useState(true);
   const [replaying, setReplaying] = useState(false);
   const [lastEvent, setLastEvent] = useState<AttackEvent | null>(null);
+  const [drawerEvent, setDrawerEvent] = useState<AttackEvent | null>(null);
   const esRef = useRef<EventSource | null>(null);
 
   const loadInitial = useCallback(async () => {
@@ -172,14 +174,18 @@ export default function OverviewPage() {
               </div>
             ) : (
               events.map((event) => (
-                <Link key={event.id} href={`/app/events?focus=${event.id}`}>
-                  <AttackCard event={event} selected={false} onClick={() => {}} />
-                </Link>
+                <AttackCard
+                  key={event.id}
+                  event={event}
+                  selected={drawerEvent?.id === event.id}
+                  onClick={() => setDrawerEvent(event)}
+                />
               ))
             )}
           </div>
         </div>
       </div>
+      <EventDrawer event={drawerEvent} onClose={() => setDrawerEvent(null)} />
     </div>
   );
 }
