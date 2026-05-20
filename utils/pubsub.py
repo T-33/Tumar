@@ -25,12 +25,23 @@ async def publish_event(event: dict):
         pass
 
 
+HEARTBEAT_SECONDS = 15
+
+
 async def event_stream() -> AsyncGenerator[str, None]:
     r = get_redis()
     try:
         pubsub = r.pubsub()
         await pubsub.subscribe(CHANNEL)
-        async for message in pubsub.listen():
+        # Poll with a timeout so we can emit a comment heartbeat during idle
+        # periods. Without it, proxies/ingress drop the idle connection.
+        while True:
+            message = await pubsub.get_message(
+                ignore_subscribe_messages=True, timeout=HEARTBEAT_SECONDS
+            )
+            if message is None:
+                yield ": ping\n\n"
+                continue
             if message["type"] == "message":
                 data = message["data"]
                 if isinstance(data, bytes):

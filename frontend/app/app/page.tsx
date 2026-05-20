@@ -83,7 +83,8 @@ export default function OverviewPage() {
         );
       } catch {}
     };
-    es.onerror = () => es.close();
+    // Let EventSource auto-reconnect on transient drops; closing here would
+    // permanently kill the feed after the first idle disconnect.
     return () => es.close();
   }, [live]);
 
