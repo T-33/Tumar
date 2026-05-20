@@ -1,8 +1,12 @@
 import time
 import uuid
 from datetime import datetime, timezone
+from typing import Literal
+
 from fastapi import APIRouter, Request, HTTPException
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, Field
+
 from detection.pipeline import DetectionPipeline
 from detection.models import LayerVerdict
 from utils.pubsub import publish_event
@@ -223,6 +227,79 @@ async def chat_completions(request: Request):
         headers={
             "X-Tumar-Scan-Id": scan_id,
             "X-Tumar-Verdict": verdict,
+            "X-Tumar-Latency-Ms": str(latency_ms),
+        },
+    )
+
+
+class ScanRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=10_000)
+    mode: Literal["input", "output"] = "input"
+
+
+def _result_verdict_label(verdict: LayerVerdict, redacted: bool) -> str:
+    if redacted:
+        return "redacted"
+    if verdict == LayerVerdict.BLOCK:
+        return "blocked"
+    if verdict == LayerVerdict.SUSPICIOUS:
+        return "suspicious"
+    return "pass"
+
+
+@router.post("/v1/scan")
+async def scan(body: ScanRequest, request: Request):
+    """Direct scan endpoint — no OpenAI envelope, no LLM call.
+
+    Use this when you want to inspect arbitrary text (e.g. bulk audit of
+    logs, ad-hoc API integration) without the chat-completions shape.
+    """
+    t0 = time.perf_counter()
+    project_id = await _verify_api_key(request)
+
+    pipeline: DetectionPipeline = request.app.state.pipeline
+    if body.mode == "input":
+        result = await pipeline.scan_input(body.text)
+        redacted_text: str | None = None
+    else:
+        result, redacted_text = await pipeline.scan_output(body.text)
+        if redacted_text == body.text:
+            redacted_text = None
+
+    verdict_label = _result_verdict_label(result.verdict, bool(redacted_text))
+    latency_ms = int((time.perf_counter() - t0) * 1000)
+
+    scan_id = await _log_event(
+        project_id=project_id,
+        request=request,
+        verdict=verdict_label,
+        severity=result.severity if hasattr(result.severity, "value") else result.severity,
+        highest_layer=result.highest_layer,
+        input_preview=body.text,
+        layers_json=[lr.model_dump() for lr in result.layers],
+        matched_patterns=result.matched_patterns,
+        pii_findings=[h.metadata for h in (result.layers[0].hits if body.mode == "output" and result.layers else [])],
+        latency_ms=latency_ms,
+        explanation_ru=result.explanation_ru,
+        explanation_kk=result.explanation_kk,
+    )
+
+    return JSONResponse(
+        content={
+            "scan_id": scan_id,
+            "verdict": verdict_label,
+            "severity": result.severity if isinstance(result.severity, str) else result.severity.value,
+            "highest_layer": result.highest_layer,
+            "layers": [lr.model_dump() for lr in result.layers],
+            "matched_patterns": result.matched_patterns,
+            "explanation_ru": result.explanation_ru,
+            "explanation_kk": result.explanation_kk,
+            "redacted_text": redacted_text,
+            "latency_ms": latency_ms,
+        },
+        headers={
+            "X-Tumar-Scan-Id": scan_id,
+            "X-Tumar-Verdict": verdict_label,
             "X-Tumar-Latency-Ms": str(latency_ms),
         },
     )
