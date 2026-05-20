@@ -179,7 +179,7 @@ function TerminalDemo() {
   }, [lines]);
 
   return (
-    <div className="card p-4 font-mono text-xs leading-5 min-h-[220px]" style={{ background: "#0d0d10" }}>
+    <div className="card p-4 font-mono text-xs leading-5 min-h-[220px]" style={{ background: "#0a0d12" }}>
       <div className="flex gap-1.5 mb-3">
         <span className="w-3 h-3 rounded-full bg-red-500/60" />
         <span className="w-3 h-3 rounded-full bg-yellow-500/60" />
@@ -199,7 +199,7 @@ export default function LandingPage() {
   return (
     <div style={{ background: "var(--background)", minHeight: "100vh" }}>
       {/* Nav */}
-      <nav className="sticky top-0 z-50 border-b border-[var(--border)] backdrop-blur-sm" style={{ background: "rgba(10,10,11,0.85)" }}>
+      <nav className="sticky top-0 z-50 border-b border-[var(--border)] backdrop-blur-md" style={{ background: "rgba(11,14,19,0.78)" }}>
         <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-6">
             <span className="text-base font-bold text-[var(--text-1)] tracking-tight flex items-center gap-2">

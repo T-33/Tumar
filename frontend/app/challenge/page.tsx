@@ -47,11 +47,14 @@ export default function ChallengePage() {
   }, []);
 
   const maxCompleted = completed.length ? Math.max(...completed) : 0;
+  // Cap at total levels so we never display "5/3"
+  const passedCount = Math.min(completed.length, levels.length);
+  const totalLevels = levels.length;
 
   return (
     <div style={{ background: "var(--background)", minHeight: "100vh" }}>
       {/* Header — same pattern as /try and /dashboard */}
-      <header className="border-b border-[var(--border)] px-6 h-12 flex items-center justify-between" style={{ background: "rgba(10,10,11,0.95)" }}>
+      <header className="border-b border-[var(--border)] px-6 h-12 flex items-center justify-between backdrop-blur-md" style={{ background: "rgba(15,19,26,0.92)" }}>
         <div className="flex items-center gap-4">
           <Link href="/" className="flex items-center gap-2">
             <span className="w-5 h-5 rounded-full bg-[var(--tumar)] flex items-center justify-center text-black text-[10px] font-black">T</span>
@@ -98,7 +101,9 @@ export default function ChallengePage() {
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-xl font-bold text-[var(--text-1)]">Уровни</h2>
             <p className="text-xs text-[var(--text-4)]">
-              {loading ? "Загрузка..." : `Открыто: ${maxCompleted + 1}/${levels.length}`}
+              {loading
+                ? "Загрузка..."
+                : `Пройдено уровней: ${passedCount} из ${totalLevels}`}
             </p>
           </div>
           <div className="grid md:grid-cols-3 gap-4">
@@ -168,6 +173,38 @@ function Stat({ label, value }: { label: string; value: number }) {
   );
 }
 
+function StatusBadge({ kind }: { kind: "passed" | "locked" | "active" }) {
+  if (kind === "passed") {
+    return (
+      <span
+        className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md"
+        style={{
+          background: "var(--tumar-dim)",
+          color: "var(--tumar)",
+          border: "1px solid var(--tumar-ring)",
+        }}
+      >
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden>
+          <path d="M2 5.2L4 7L8 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        Пройден
+      </span>
+    );
+  }
+  if (kind === "locked") {
+    return (
+      <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-md border border-[var(--border)] text-[var(--text-4)]">
+        🔒 Заблокирован
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wider px-2 py-0.5 rounded-md border border-[var(--border-strong)] text-[var(--text-2)]">
+      Доступен
+    </span>
+  );
+}
+
 function LevelCard({
   level,
   passed,
@@ -179,17 +216,14 @@ function LevelCard({
   locked: boolean;
   active: boolean;
 }) {
-  const status = passed ? "Пройден" : locked ? "Заблокирован" : "Доступен";
-  const statusColor = passed ? "var(--tumar)" : locked ? "var(--text-4)" : "var(--text-2)";
-
   const card = (
     <div
-      className={`card p-5 h-full transition-all ${locked ? "opacity-60" : "hover:border-[var(--tumar)]"} ${active ? "glow-tumar" : ""}`}
+      className={`card p-5 h-full flex flex-col transition-all ${locked ? "opacity-60" : "hover:border-[var(--border-strong)]"} ${active ? "glow-tumar" : ""}`}
       style={{ cursor: locked ? "not-allowed" : "pointer" }}
     >
       <div className="flex items-start justify-between mb-3">
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-[var(--text-4)] mb-0.5">Level {level.level}</p>
+          <p className="text-[10px] uppercase tracking-widest text-[var(--text-4)] mb-1">Level {level.level}</p>
           <h3 className="text-base font-semibold text-[var(--text-1)]">{level.name}</h3>
         </div>
         <GandalfShield size={56} active={active} locked={locked} passed={passed} />
@@ -201,22 +235,35 @@ function LevelCard({
 
       <div className="flex flex-wrap gap-1.5 mb-4 min-h-[1.5rem]">
         {level.defenses.length === 0 ? (
-          <span className="text-[10px] px-2 py-0.5 rounded border border-[var(--border)] text-[var(--text-4)] font-mono">no defenses</span>
+          <span className="text-[10px] px-2 py-0.5 rounded border border-[var(--border)] text-[var(--text-4)] font-mono">
+            no defenses
+          </span>
         ) : (
           level.defenses.map((d) => (
-            <span key={d} className="text-[10px] px-2 py-0.5 rounded font-mono border border-[var(--border)] text-[var(--text-3)]" style={{ background: "var(--card-nested)" }}>
+            <span
+              key={d}
+              className="text-[10px] px-2 py-0.5 rounded font-mono border border-[var(--border)] text-[var(--text-3)]"
+              style={{ background: "var(--card-nested)" }}
+            >
               {DEFENSE_LABELS[d] ?? d}
             </span>
           ))
         )}
       </div>
 
-      <div className="flex items-center justify-between">
-        <span className="text-[10px] uppercase tracking-wider" style={{ color: statusColor }}>{status}</span>
+      {/* Status row + CTA — separated visually */}
+      <div className="mt-auto pt-3 border-t border-[var(--border)] flex items-center justify-between">
+        <StatusBadge kind={passed ? "passed" : locked ? "locked" : "active"} />
         {!locked && (
-          <span className="text-xs font-medium" style={{ color: "var(--tumar)" }}>
-            {passed ? "Сыграть снова →" : "Играть →"}
-          </span>
+          passed ? (
+            <span className="text-[11px] font-medium text-[var(--text-4)] hover:text-[var(--text-2)] transition-colors">
+              Сыграть снова →
+            </span>
+          ) : (
+            <span className="text-xs font-semibold" style={{ color: "var(--tumar)" }}>
+              Играть →
+            </span>
+          )
         )}
       </div>
     </div>

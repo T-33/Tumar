@@ -1,21 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0a0b;
-  --card: #111114;
-  --card-nested: #18181d;
-  --card-hover: #1f1f26;
-  --border: #27272f;
-  --text-1: #fafafa;
-  --text-2: #d4d4d8;
-  --text-3: #a1a1aa;
-  --text-4: #71717a;
-  --tumar: #10b981;
-  --tumar-dim: rgba(16,185,129,0.15);
-  --critical: #ef4444;
-  --high: #f97316;
-  --medium: #eab308;
-  --low: #3b82f6;
+  /* Enterprise graphite — Slate/Zinc with subtle depth, never pure black */
+  --background: #0b0e13;
+  --surface: #0f131a;
+  --card: #141923;
+  --card-nested: #1a2030;
+  --card-hover: #232a3b;
+  --border: #232a37;
+  --border-strong: #2f3849;
+  --text-1: #f1f5f9;
+  --text-2: #cbd5e1;
+  --text-3: #94a3b8;
+  --text-4: #64748b;
+  /* Softer, noble emerald — used sparingly for CTAs and success states only */
+  --tumar: #34d399;
+  --tumar-strong: #10b981;
+  --tumar-dim: rgba(52, 211, 153, 0.12);
+  --tumar-ring: rgba(52, 211, 153, 0.35);
+  --critical: #f87171;
+  --high: #fb923c;
+  --medium: #facc15;
+  --low: #60a5fa;
 }
 
 @theme inline {
@@ -28,40 +34,107 @@
 * { box-sizing: border-box; }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(52, 211, 153, 0.04), transparent 60%),
+    radial-gradient(900px 500px at -10% 20%, rgba(96, 165, 250, 0.03), transparent 55%),
+    var(--background);
   color: var(--text-1);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; }
-.card-nested { background: var(--card-nested); border: 1px solid var(--border); border-radius: 8px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
 
+.card-nested {
+  background: var(--card-nested);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* Severity text colors */
 .severity-critical { color: var(--critical); }
 .severity-high { color: var(--high); }
 .severity-medium { color: var(--medium); }
 .severity-low { color: var(--low); }
 .severity-pass { color: var(--tumar); }
 
-.badge-critical { background: rgba(239,68,68,.15); color: var(--critical); border: 1px solid rgba(239,68,68,.3); }
-.badge-high { background: rgba(249,115,22,.15); color: var(--high); border: 1px solid rgba(249,115,22,.3); }
-.badge-medium { background: rgba(234,179,8,.15); color: var(--medium); border: 1px solid rgba(234,179,8,.3); }
-.badge-low { background: rgba(59,130,246,.15); color: var(--low); border: 1px solid rgba(59,130,246,.3); }
-.badge-pass { background: var(--tumar-dim); color: var(--tumar); border: 1px solid rgba(16,185,129,.3); }
-.badge-blocked { background: rgba(239,68,68,.15); color: var(--critical); border: 1px solid rgba(239,68,68,.3); }
-.badge-redacted { background: rgba(234,179,8,.15); color: var(--medium); border: 1px solid rgba(234,179,8,.3); }
+/* Severity badges (subdued, enterprise) */
+.badge-critical { background: rgba(248,113,113,.10); color: var(--critical); border: 1px solid rgba(248,113,113,.25); }
+.badge-high     { background: rgba(251,146,60,.10); color: var(--high);     border: 1px solid rgba(251,146,60,.25); }
+.badge-medium   { background: rgba(250,204,21,.10); color: var(--medium);   border: 1px solid rgba(250,204,21,.25); }
+.badge-low      { background: rgba(96,165,250,.10); color: var(--low);      border: 1px solid rgba(96,165,250,.25); }
+.badge-pass     { background: var(--tumar-dim);     color: var(--tumar);    border: 1px solid var(--tumar-ring); }
+.badge-blocked  { background: rgba(248,113,113,.10); color: var(--critical); border: 1px solid rgba(248,113,113,.25); }
+.badge-redacted { background: rgba(250,204,21,.10); color: var(--medium); border: 1px solid rgba(250,204,21,.25); }
+
+/* Primary button — used sparingly */
+.btn-primary {
+  background: var(--tumar);
+  color: #0b0e13;
+  font-weight: 600;
+  border-radius: 8px;
+  transition: background-color .15s ease, transform .15s ease;
+}
+.btn-primary:hover { background: var(--tumar-strong); }
+.btn-primary:active { transform: translateY(1px); }
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-2);
+  border-radius: 8px;
+  transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+}
+.btn-ghost:hover { background: var(--card-nested); border-color: var(--border-strong); color: var(--text-1); }
 
 .feed-entry { animation: slideIn 0.25s ease-out; }
 @keyframes slideIn {
-  from { opacity: 0; transform: translateY(-8px); }
+  from { opacity: 0; transform: translateY(-6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-.glow-critical { box-shadow: 0 0 0 1px rgba(239,68,68,.35), 0 8px 24px -8px rgba(239,68,68,.45); }
-.glow-high     { box-shadow: 0 0 0 1px rgba(249,115,22,.30), 0 6px 20px -8px rgba(249,115,22,.35); }
-.glow-tumar    { box-shadow: 0 0 0 1px rgba(16,185,129,.25); }
+.glow-critical { box-shadow: 0 0 0 1px rgba(248,113,113,.25), 0 8px 24px -10px rgba(248,113,113,.30); }
+.glow-high     { box-shadow: 0 0 0 1px rgba(251,146,60,.25), 0 6px 20px -10px rgba(251,146,60,.30); }
+.glow-tumar    { box-shadow: 0 0 0 1px var(--tumar-ring); }
+
+/* Subtle grid pattern for low-traffic chart background */
+.chart-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 32px 24px;
+}
 
 /* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #3b4658; }
+
+/* Table styles */
+.tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+.tbl thead th {
+  text-align: left;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 10px;
+  color: var(--text-4);
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card-nested);
+}
+.tbl tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+  color: var(--text-2);
+}
+.tbl tbody tr { transition: background-color .12s ease; }
+.tbl tbody tr:hover { background: rgba(255,255,255,0.02); cursor: pointer; }
+.tbl tbody tr.selected { background: var(--tumar-dim); }
+.tbl tbody tr:last-child td { border-bottom: none; }

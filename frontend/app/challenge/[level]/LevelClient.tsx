@@ -182,7 +182,7 @@ export default function LevelClient({ level }: { level: number }) {
   return (
     <div style={{ background: "var(--background)", minHeight: "100vh" }}>
       {/* Header */}
-      <header className="border-b border-[var(--border)] px-6 h-12 flex items-center justify-between" style={{ background: "rgba(10,10,11,0.95)" }}>
+      <header className="border-b border-[var(--border)] px-6 h-12 flex items-center justify-between backdrop-blur-md" style={{ background: "rgba(15,19,26,0.92)" }}>
         <div className="flex items-center gap-4">
           <Link href="/" className="flex items-center gap-2">
             <span className="w-5 h-5 rounded-full bg-[var(--tumar)] flex items-center justify-center text-black text-[10px] font-black">T</span>

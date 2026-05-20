@@ -127,7 +127,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
   return (
     <div style={{ background: "var(--background)", minHeight: "100vh", display: "flex", flexDirection: "column" }}>
       {/* Top bar */}
-      <header className="border-b border-[var(--border)] px-4 h-12 flex items-center justify-between flex-shrink-0" style={{ background: "rgba(10,10,11,0.95)" }}>
+      <header className="border-b border-[var(--border)] px-4 h-12 flex items-center justify-between flex-shrink-0 backdrop-blur-md" style={{ background: "rgba(15,19,26,0.92)" }}>
         <div className="flex items-center gap-3">
           <Link href="/" className="flex items-center gap-2">
             <span className="w-5 h-5 rounded-full bg-[var(--tumar)] flex items-center justify-center text-black text-[10px] font-black">T</span>
@@ -145,7 +145,7 @@ export default function WorkspaceShell({ children }: { children: React.ReactNode
       {/* Body: sidebar + content */}
       <div className="flex flex-1 overflow-hidden">
         {/* Sidebar */}
-        <aside className="w-52 flex-shrink-0 border-r border-[var(--border)] flex flex-col" style={{ background: "rgba(10,10,11,0.6)" }}>
+        <aside className="w-52 flex-shrink-0 border-r border-[var(--border)] flex flex-col" style={{ background: "rgba(15,19,26,0.55)" }}>
           <nav className="flex-1 p-2 space-y-0.5">
             {NAV.map((item) => (
               <NavItem key={item.href} {...item} active={isActive(item.href)} />

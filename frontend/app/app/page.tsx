@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AttackCard } from "@/components/attack-card";
 import { EventDrawer } from "@/components/event-drawer";
+import { EventTable } from "@/components/EventTable";
 import LiveChart from "@/components/LiveChart";
 import { getEvents, getStats, triggerReplay } from "@/lib/api";
 import type { AttackEvent, DashboardStats } from "@/lib/types";
@@ -28,12 +28,12 @@ function StatCard({
           ? "var(--tumar)"
           : "var(--text-1)";
   return (
-    <div className="card p-4">
-      <p className="text-xs text-[var(--text-4)] mb-1 uppercase tracking-wider">{label}</p>
-      <p className="text-2xl font-bold font-mono" style={{ color }}>
+    <div className="card p-5">
+      <p className="text-[10px] text-[var(--text-4)] mb-2 uppercase tracking-widest font-medium">{label}</p>
+      <p className="text-3xl font-bold font-mono leading-none tracking-tight" style={{ color }}>
         {value}
       </p>
-      {sub && <p className="text-xs text-[var(--text-4)] mt-0.5">{sub}</p>}
+      {sub && <p className="text-[11px] text-[var(--text-4)] mt-2">{sub}</p>}
     </div>
   );
 }
@@ -99,9 +99,9 @@ export default function OverviewPage() {
 
   return (
     <div className="flex-1 overflow-y-auto">
-      <div className="px-6 py-5 max-w-6xl">
+      <div className="px-6 py-6 max-w-6xl">
         {/* Section header */}
-        <div className="flex items-end justify-between mb-5">
+        <div className="flex items-end justify-between mb-6">
           <div>
             <p className="text-[10px] uppercase tracking-wider text-[var(--text-4)] mb-1">Overview</p>
             <h1 className="text-2xl font-bold text-[var(--text-1)]">Real-time threat console</h1>
@@ -113,17 +113,17 @@ export default function OverviewPage() {
             <button
               onClick={handleReplay}
               disabled={replaying}
-              className="text-xs px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--text-2)] hover:bg-[var(--card)] transition-colors disabled:opacity-50"
+              className="btn-ghost text-xs px-3 py-1.5 disabled:opacity-50"
               title="Прогнать через pipeline 10 заготовленных атак"
             >
-              {replaying ? "⏳ Replaying..." : "▶ Replay Demo"}
+              {replaying ? "⏳ Replaying..." : "▶ Replay demo"}
             </button>
             <button
               onClick={() => setLive((v) => !v)}
               className={`flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border transition-colors ${
                 live
-                  ? "border-[var(--tumar)] text-[var(--tumar)]"
-                  : "border-[var(--border)] text-[var(--text-4)]"
+                  ? "border-[var(--tumar-ring)] text-[var(--tumar)] bg-[var(--tumar-dim)]"
+                  : "border-[var(--border)] text-[var(--text-4)] hover:text-[var(--text-2)]"
               }`}
             >
               <span
@@ -134,8 +134,8 @@ export default function OverviewPage() {
           </div>
         </div>
 
-        {/* KPI tiles */}
-        <div className="grid grid-cols-4 gap-3 mb-6">
+        {/* KPI tiles — balanced spacing */}
+        <div className="grid grid-cols-4 gap-4 mb-5">
           <StatCard label="Blocked" value={stats?.blocked ?? "—"} sub="24h" tone="danger" />
           <StatCard label="Redacted PII" value={stats?.redacted ?? "—"} sub="24h" tone="warning" />
           <StatCard label="Total scans" value={stats?.total ?? "—"} sub="24h" />
@@ -152,10 +152,12 @@ export default function OverviewPage() {
 
         {/* Recent events */}
         <div className="card overflow-hidden">
-          <div className="px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between">
-            <div>
-              <span className="text-xs font-semibold text-[var(--text-2)]">Recent events</span>
-              <span className="text-xs text-[var(--text-4)] ml-2">{events.length} of last 20</span>
+          <div className="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between">
+            <div className="flex items-baseline gap-2">
+              <span className="text-xs font-semibold text-[var(--text-2)] uppercase tracking-wider">
+                Recent events
+              </span>
+              <span className="text-[10px] text-[var(--text-4)]">{events.length} of last 20</span>
             </div>
             <Link
               href="/app/events"
@@ -164,26 +166,21 @@ export default function OverviewPage() {
               View all events →
             </Link>
           </div>
-          <div className="p-3 space-y-2 min-h-[200px]">
-            {events.length === 0 ? (
-              <div className="text-center text-[var(--text-4)] text-xs py-10">
-                Пока нет событий. Запустите{" "}
-                <Link href="/app/playground" className="text-[var(--tumar)] hover:underline">
-                  атаку в Playground
-                </Link>{" "}
-                или нажмите «▶ Replay Demo».
-              </div>
-            ) : (
-              events.map((event) => (
-                <AttackCard
-                  key={event.id}
-                  event={event}
-                  selected={drawerEvent?.id === event.id}
-                  onClick={() => setDrawerEvent(event)}
-                />
-              ))
-            )}
-          </div>
+          {events.length === 0 ? (
+            <div className="text-center text-[var(--text-4)] text-xs py-12 px-4">
+              Пока нет событий. Запустите{" "}
+              <Link href="/app/playground" className="text-[var(--tumar)] hover:underline">
+                атаку в Playground
+              </Link>{" "}
+              или нажмите «▶ Replay demo».
+            </div>
+          ) : (
+            <EventTable
+              events={events}
+              selectedId={drawerEvent?.id ?? null}
+              onSelect={(e) => setDrawerEvent(e)}
+            />
+          )}
         </div>
       </div>
       <EventDrawer event={drawerEvent} onClose={() => setDrawerEvent(null)} />
