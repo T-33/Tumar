@@ -53,6 +53,13 @@ async def lifespan(app: FastAPI):
         app.state.redis = None
         log.warning(f"Redis init failed: {e}")
 
+    # Gandalf storage uses Redis as durable backend (NocoDB best-effort fallback).
+    try:
+        from gandalf import storage as gandalf_storage
+        gandalf_storage.init_storage(app.state.redis)
+    except Exception as e:
+        log.warning(f"Gandalf storage init failed: {e}")
+
     from detection.pipeline import DetectionPipeline
     app.state.pipeline = DetectionPipeline(
         alemplus_client=app.state.alemplus,
