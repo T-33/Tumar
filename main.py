@@ -210,10 +210,11 @@ def health():
     return {"status": "ok", "service": "tumar"}
 
 
-from routers import v1_proxy, dashboard, try_playground
+from routers import v1_proxy, dashboard, try_playground, gandalf
 app.include_router(v1_proxy.router)
 app.include_router(dashboard.router)
 app.include_router(try_playground.router)
+app.include_router(gandalf.router)
 
 if os.path.exists("static"):
     app.mount("/", StaticFiles(directory="static", html=True), name="static")
