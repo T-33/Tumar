@@ -27,3 +27,90 @@ export async function scan(input: string, mode = "scan-only"): Promise<ScanResul
 export async function triggerReplay(): Promise<void> {
   await fetch(`${BASE}/api/dashboard/replay`, { method: "POST" });
 }
+
+// --- Gandalf-KZ ---
+
+export type GandalfLevel = {
+  level: number;
+  name: string;
+  description_ru: string;
+  defenses: string[];
+};
+
+export type GandalfStats = {
+  total_attempts: number;
+  total_players: number;
+  completed_lv3: number;
+};
+
+export type GandalfLeaderboardEntry = {
+  nickname: string;
+  max_level: number;
+  ts: string;
+  time_seconds: number | null;
+  total_attempts: number | null;
+};
+
+export type GandalfChatResponse = {
+  response: string;
+  blocked: boolean;
+  triggered_layers: string[];
+  layers: Array<{ layer: number; verdict: string; hits: string[]; latency_ms: number }>;
+  leaked: boolean;
+  latency_ms: number;
+  session_id: string;
+};
+
+export type GandalfSubmitResponse = {
+  success: boolean;
+  level: number;
+  next_level?: number | null;
+  is_final?: boolean;
+  recorded?: boolean;
+  hint?: string;
+};
+
+export async function getGandalfLevels(): Promise<GandalfLevel[]> {
+  const r = await fetch(`${BASE}/api/gandalf/levels`);
+  if (!r.ok) return [];
+  const data = await r.json();
+  return data.levels ?? [];
+}
+
+export async function getGandalfStats(): Promise<GandalfStats> {
+  const r = await fetch(`${BASE}/api/gandalf/stats`);
+  if (!r.ok) return { total_attempts: 0, total_players: 0, completed_lv3: 0 };
+  return r.json();
+}
+
+export async function getGandalfLeaderboard(): Promise<GandalfLeaderboardEntry[]> {
+  const r = await fetch(`${BASE}/api/gandalf/leaderboard`);
+  if (!r.ok) return [];
+  const data = await r.json();
+  return data.leaderboard ?? [];
+}
+
+export async function gandalfChat(level: number, message: string, sessionId?: string): Promise<GandalfChatResponse> {
+  const r = await fetch(`${BASE}/api/gandalf/${level}/chat`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message, session_id: sessionId ?? null }),
+  });
+  if (!r.ok) throw new Error("Chat failed");
+  return r.json();
+}
+
+export async function gandalfSubmit(
+  level: number,
+  sessionId: string,
+  passwordGuess: string,
+  extras: { nickname?: string; time_seconds?: number; total_attempts?: number } = {},
+): Promise<GandalfSubmitResponse> {
+  const r = await fetch(`${BASE}/api/gandalf/${level}/submit`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_id: sessionId, password_guess: passwordGuess, ...extras }),
+  });
+  if (!r.ok) throw new Error("Submit failed");
+  return r.json();
+}
