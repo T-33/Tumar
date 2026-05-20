@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import GandalfShield from "@/components/GandalfShield";
+import LandingGandalfDemo from "@/components/LandingGandalfDemo";
 import { getGandalfStats, type GandalfStats } from "@/lib/api";
 
 const TERMINAL_LINES = [
@@ -231,8 +232,9 @@ export default function LandingPage() {
               Cloudflare WAF<br />for sovereign AI.
             </h1>
             <p className="text-[var(--text-3)] text-base leading-relaxed mb-8">
-              Защита локальных LLM банков и госсектора Казахстана от prompt injection, jailbreak и утечек данных.<br />
-              <span className="text-[var(--tumar)]">Одна строка кода.</span> OpenAI-совместимый API.
+              Drop-in firewall for LLM applications. One line of code. Built for Kazakhstan&apos;s banks.<br />
+              Защита от prompt injection, jailbreak и утечек данных.{" "}
+              <span className="text-[var(--tumar)]">OpenAI-совместимый API.</span>
             </p>
             <div className="flex gap-3">
               <Link href="/app" className="px-5 py-2.5 rounded-lg font-medium text-sm transition-colors" style={{ background: "var(--tumar)", color: "#000" }}>
@@ -265,10 +267,14 @@ export default function LandingPage() {
           </p>
         </section>
 
+        {/* Interactive demo: embedded Gandalf */}
+        <LandingGandalfDemo />
+
         {/* Architecture */}
         <section className="py-16">
           <h2 className="text-2xl font-bold text-[var(--text-1)] mb-2">4 layers. 2 without LLM calls.</h2>
-          <p className="text-[var(--text-3)] mb-8">This is not a wrapper around ChatGPT. This is infrastructure.</p>
+          <p className="text-[var(--text-3)] mb-2">This is not a wrapper around ChatGPT. This is infrastructure.</p>
+          <p className="text-sm text-[var(--text-4)] mb-8">Вот что стоит за защитой, которую вы только что попытались обойти.</p>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {LAYERS.map((l) => (
               <div key={l.n} className={`card p-4 border-l-2 ${l.color} ${l.optional ? "opacity-70" : ""}`}>

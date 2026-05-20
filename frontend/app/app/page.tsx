@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AttackCard } from "@/components/attack-card";
+import LiveChart from "@/components/LiveChart";
 import { getEvents, getStats, triggerReplay } from "@/lib/api";
 import type { AttackEvent, DashboardStats } from "@/lib/types";
 
@@ -41,6 +42,7 @@ export default function OverviewPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [live, setLive] = useState(true);
   const [replaying, setReplaying] = useState(false);
+  const [lastEvent, setLastEvent] = useState<AttackEvent | null>(null);
   const esRef = useRef<EventSource | null>(null);
 
   const loadInitial = useCallback(async () => {
@@ -61,6 +63,7 @@ export default function OverviewPage() {
       try {
         const event: AttackEvent = JSON.parse(e.data);
         if (!event.id) return;
+        setLastEvent(event);
         setEvents((prev) => {
           if (prev.some((p) => p.id === event.id)) return prev;
           return [event, ...prev].slice(0, 20);
@@ -140,6 +143,9 @@ export default function OverviewPage() {
             tone="success"
           />
         </div>
+
+        {/* Live chart */}
+        <LiveChart lastEvent={lastEvent} />
 
         {/* Recent events */}
         <div className="card overflow-hidden">
