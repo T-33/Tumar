@@ -156,11 +156,12 @@ class DetectionPipeline:
                     pass
             return result
 
-        # Layer 2: try Milvus first, fall back to in-memory
+        # Layer 2: try Milvus first, fall back to in-memory (which itself
+        # falls back to a local keyword index if the embedder is unavailable).
         r2 = None
         if self.alemplus and self.milvus:
             r2 = await run_layer2(text, self.alemplus, self.milvus, self.redis)
-        elif self.alemplus and inmem_ready():
+        elif inmem_ready():
             r2 = await run_layer2_inmemory(text, self.alemplus)
 
         if r2 is not None:

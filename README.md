@@ -7,8 +7,8 @@ AI-security proxy that protects LLM applications from prompt injection, jailbrea
 ## What it does
 
 - **Layer 1 (Heuristic):** Regex + Unicode tricks — detects en/ru/kk injection, hidden CSS, zero-width chars, base64 payloads. ≤10ms.
-- **Layer 2 (Semantic):** AlemPlus Embedder (`text-1024`) + cosine similarity over 100 labelled attack patterns. ≤80ms.
-- **Layer 3 (LLM Judge):** AlemLLM few-shot classifier for the grey zone (similarity 0.65–0.78). ≤200ms.
+- **Layer 2 (Semantic):** AlemPlus Embedder (`text-1024`) + in-memory cosine similarity over 100 labelled attack patterns, with a local TF-IDF keyword fallback when the embedder is unavailable. ≤80ms.
+- **Layer 3 (LLM Judge):** AlemLLM few-shot classifier for the grey zone (similarity 0.70–0.85). ≤200ms.
 - **Layer 4 (Output Guard):** PII redaction — ИИН, BIN, card numbers, IBAN, phones.
 
 ## Integration
@@ -22,6 +22,6 @@ client = OpenAI(base_url="https://herisson8814-claudewarriors.gitlabapp.alem.ai/
 
 ## AlemPlus tools used
 
-AlemLLM · Embedder · NocoDB · Redis · Langfuse
+AlemLLM · AlemPlus Embedder · NocoDB · Redis · Langfuse
 
 ## AlemPlus Hackathon 2026 — AI in Cybersecurity track
