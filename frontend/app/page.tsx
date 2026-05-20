@@ -172,18 +172,13 @@ export default function LandingPage() {
           <p className="text-[var(--text-3)] mb-8">This is not a wrapper around ChatGPT. This is infrastructure.</p>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
             {LAYERS.map((l) => (
-              <div key={l.n} className={`card p-4 border-l-2 ${l.color} ${l.comingSoon ? "opacity-40" : l.optional ? "opacity-70" : ""}`}>
+              <div key={l.n} className={`card p-4 border-l-2 ${l.color} ${l.optional ? "opacity-70" : ""}`}>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold text-[var(--text-4)] uppercase tracking-wider">Layer {l.n}</span>
                   <span className="text-xs font-mono text-[var(--tumar)]">{l.ms}</span>
                 </div>
                 <h3 className="text-sm font-semibold text-[var(--text-1)] mb-2">
                   {l.name}{l.optional ? " *" : ""}
-                  {l.comingSoon && (
-                    <span className="ml-2 px-1.5 py-0.5 rounded text-[10px] font-mono uppercase tracking-wider border border-[var(--border)] text-[var(--text-4)]">
-                      Coming Q3 2026
-                    </span>
-                  )}
                 </h3>
                 <p className="text-xs text-[var(--text-3)] leading-relaxed">{l.desc}</p>
               </div>
