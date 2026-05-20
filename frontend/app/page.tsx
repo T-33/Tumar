@@ -203,7 +203,7 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-6">
             <span className="text-base font-bold text-[var(--text-1)] tracking-tight flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-[var(--tumar)] flex items-center justify-center text-black text-xs font-black">T</span>
+              <img src="/tumar-logo.png" alt="Tumar" className="w-6 h-6 object-contain" />
               Tumar
             </span>
             <div className="hidden md:flex items-center gap-4">

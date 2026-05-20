@@ -1,6 +1,7 @@
 import asyncio
 import hashlib
 import os
+import random
 import orjson
 import uuid
 from datetime import datetime, timezone, timedelta
@@ -330,16 +331,32 @@ async def feed():
     )
 
 
+REPLAY_DURATION_SECONDS = 20
+REPLAY_MIN_GAP = 0.4
+REPLAY_MAX_GAP = 0.9
+
+
 @router.post("/api/dashboard/replay")
 async def replay():
     async def run_replay():
-        for event in DEMO_REPLAY_EVENTS:
-            event["ts"] = datetime.now(timezone.utc).isoformat()
+        # Stream fresh-id copies of the demo events on a tight, jittered
+        # interval so the live chart stays continuously populated for the
+        # whole demo window instead of showing one sparse blip.
+        deadline = asyncio.get_event_loop().time() + REPLAY_DURATION_SECONDS
+        i = 0
+        while asyncio.get_event_loop().time() < deadline:
+            template = DEMO_REPLAY_EVENTS[i % len(DEMO_REPLAY_EVENTS)]
+            i += 1
+            event = {
+                **template,
+                "id": str(uuid.uuid4()),
+                "ts": datetime.now(timezone.utc).isoformat(),
+            }
             await publish_event(event)
-            await asyncio.sleep(1.5)
+            await asyncio.sleep(random.uniform(REPLAY_MIN_GAP, REPLAY_MAX_GAP))
 
     asyncio.create_task(run_replay())
-    return {"status": "replay started", "events": len(DEMO_REPLAY_EVENTS)}
+    return {"status": "replay started", "duration_s": REPLAY_DURATION_SECONDS}
 
 
 @router.get("/api/dashboard/patterns")

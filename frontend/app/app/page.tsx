@@ -93,7 +93,7 @@ export default function OverviewPage() {
     try {
       await triggerReplay();
     } finally {
-      setTimeout(() => setReplaying(false), 9000);
+      setTimeout(() => setReplaying(false), 20000);
     }
   };
 
