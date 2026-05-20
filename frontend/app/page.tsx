@@ -206,15 +206,15 @@ export default function LandingPage() {
               Tumar
             </span>
             <div className="hidden md:flex items-center gap-4">
-              {[["Try", "/try"], ["Dashboard", "/dashboard"], ["Challenge", "/challenge"]].map(([label, href], _i) => (
+              {[["Console", "/app"], ["Challenge", "/challenge"], ["Docs", "/docs"]].map(([label, href], _i) => (
                 <Link key={href} href={href} className="text-sm text-[var(--text-3)] hover:text-[var(--text-1)] transition-colors">{label}</Link>
               ))}
             </div>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-xs text-[var(--text-4)] hidden sm:block">AlemPlus Hackathon 2026</span>
-            <Link href="/try" className="text-xs px-3 py-1.5 rounded-lg font-medium transition-colors" style={{ background: "var(--tumar)", color: "#000" }}>
-              Try it →
+            <Link href="/app" className="text-xs px-3 py-1.5 rounded-lg font-medium transition-colors" style={{ background: "var(--tumar)", color: "#000" }}>
+              Open Console →
             </Link>
           </div>
         </div>
@@ -235,11 +235,11 @@ export default function LandingPage() {
               <span className="text-[var(--tumar)]">Одна строка кода.</span> OpenAI-совместимый API.
             </p>
             <div className="flex gap-3">
-              <Link href="/try" className="px-5 py-2.5 rounded-lg font-medium text-sm transition-colors" style={{ background: "var(--tumar)", color: "#000" }}>
-                Try an attack →
+              <Link href="/app" className="px-5 py-2.5 rounded-lg font-medium text-sm transition-colors" style={{ background: "var(--tumar)", color: "#000" }}>
+                Open Console →
               </Link>
-              <Link href="/dashboard" className="px-5 py-2.5 rounded-lg font-medium text-sm border border-[var(--border)] text-[var(--text-2)] hover:bg-[var(--card)] transition-colors">
-                View Dashboard
+              <Link href="/challenge" className="px-5 py-2.5 rounded-lg font-medium text-sm border border-[var(--border)] text-[var(--text-2)] hover:bg-[var(--card)] transition-colors">
+                Play Gandalf-KZ
               </Link>
             </div>
           </div>
@@ -336,11 +336,11 @@ export default function LandingPage() {
           </h2>
           <p className="text-[var(--text-3)] mb-8">Free tier: 10,000 scans/month. No credit card.</p>
           <div className="flex gap-4 justify-center">
-            <Link href="/try" className="px-6 py-3 rounded-lg font-semibold transition-colors" style={{ background: "var(--tumar)", color: "#000" }}>
-              Try an attack now →
+            <Link href="/app" className="px-6 py-3 rounded-lg font-semibold transition-colors" style={{ background: "var(--tumar)", color: "#000" }}>
+              Open Console →
             </Link>
-            <Link href="/dashboard" className="px-6 py-3 rounded-lg font-semibold border border-[var(--border)] text-[var(--text-2)] hover:bg-[var(--card)] transition-colors">
-              Live Dashboard
+            <Link href="/challenge" className="px-6 py-3 rounded-lg font-semibold border border-[var(--border)] text-[var(--text-2)] hover:bg-[var(--card)] transition-colors">
+              Play Gandalf-KZ
             </Link>
           </div>
         </section>
@@ -353,9 +353,9 @@ export default function LandingPage() {
             <span className="text-sm text-[var(--text-3)]">Tumar — AlemPlus Hackathon 2026</span>
           </div>
           <div className="flex gap-4 text-xs text-[var(--text-4)]">
-            <Link href="/try" className="hover:text-[var(--text-2)] transition-colors">Try</Link>
-            <Link href="/dashboard" className="hover:text-[var(--text-2)] transition-colors">Dashboard</Link>
+            <Link href="/app" className="hover:text-[var(--text-2)] transition-colors">Console</Link>
             <Link href="/challenge" className="hover:text-[var(--text-2)] transition-colors">Challenge</Link>
+            <Link href="/docs" className="hover:text-[var(--text-2)] transition-colors">Docs</Link>
           </div>
         </div>
       </footer>
