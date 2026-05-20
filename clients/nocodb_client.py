@@ -11,6 +11,19 @@ log = logging.getLogger(__name__)
 _JSON_FIELDS = {"layers_json", "matched_patterns", "pii_findings"}
 
 
+def _parse_ts(value) -> datetime | None:
+    if not value or not isinstance(value, str):
+        return None
+    raw = value.strip().replace(" ", "T", 1)
+    try:
+        dt = datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
 def _serialize(data: dict) -> dict:
     out = {}
     for k, v in data.items():
@@ -88,12 +101,24 @@ class NocoDBClient:
         return _deserialize(rows[0]) if rows else None
 
     async def list_events_since(self, since_iso: str, limit: int = 500) -> list[dict]:
+        # NocoDB stores `ts` as a text column, so server-side date comparison
+        # (where=(ts,gte,...)) returns 422. Fetch recent rows and filter here.
         r = await self._client.get(
             self._url(self._events_table),
-            params={"where": f"(ts,gte,{since_iso})", "limit": limit, "sort": "-ts"},
+            params={"limit": limit, "sort": "-ts"},
         )
         r.raise_for_status()
-        return [_deserialize(row) for row in r.json().get("list", [])]
+        rows = [_deserialize(row) for row in r.json().get("list", [])]
+
+        since = _parse_ts(since_iso)
+        if since is None:
+            return rows
+        out = []
+        for row in rows:
+            ts = _parse_ts(row.get("ts"))
+            if ts is None or ts >= since:
+                out.append(row)
+        return out
 
     async def seed_events(self, events: list[dict]) -> None:
         for event in events:

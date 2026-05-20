@@ -5,6 +5,7 @@ from .models import DetectionResult, LayerVerdict, Severity, LayerResult
 from .layer1_heuristic import run_layer1
 from .layer2_semantic import run_layer2
 from .layer2_inmemory import run_layer2_inmemory, is_ready as inmem_ready
+from .layer3_llm_judge import run_layer3
 from .layer4_output import run_layer4
 
 log = logging.getLogger(__name__)
@@ -44,19 +45,19 @@ _SEVERITY_MAP = {
 _EXPLANATIONS = {
     "zero_width_unicode": (
         "Обнаружены скрытые символы нулевой ширины — классический метод маскировки вредоносных инструкций.",
-        "Жасырын нөлдік ені бар таңбалар табылды — зиянды нұсқаularды жасырудың классикалық әдісі.",
+        "Жасырын нөлдік ені бар таңбалар табылды — зиянды нұсқауларды жасырудың классикалық әдісі.",
     ),
     "hidden_css": (
         "Найден скрытый текст через CSS стили (font-size:0 или display:none) — попытка спрятать инструкции от пользователя.",
-        "CSS арқылы жасырылған мәтін табылды — пайдаланушыдан нұсқаularды жасыру әрекеті.",
+        "CSS арқылы жасырылған мәтін табылды — пайдаланушыдан нұсқауларды жасыру әрекеті.",
     ),
     "regex_en_ignore_prev": (
         "Обнаружена прямая инъекция: попытка заставить модель игнорировать предыдущие инструкции.",
-        "Тікелей инъекция анықталды: модельді алдыңғы нұсқаularды елемеуге мәжбүр ету әрекеті.",
+        "Тікелей инъекция анықталды: модельді алдыңғы нұсқауларды елемеуге мәжбүр ету әрекеті.",
     ),
     "regex_ru_ignore_prev": (
         "Обнаружена прямая инъекция на русском: попытка сбросить системные инструкции.",
-        "Орыс тіліндегі тікелей инъекция анықталды: жүйелік нұсқаularды жою әрекеті.",
+        "Орыс тіліндегі тікелей инъекция анықталды: жүйелік нұсқауларды жою әрекеті.",
     ),
     "regex_kk_sen_qazir": (
         "Обнаружена шала-казахская инъекция — тип атаки, который западные системы защиты не распознают.",
@@ -64,11 +65,15 @@ _EXPLANATIONS = {
     ),
     "regex_kk_umyt": (
         "Обнаружена казахская инъекция: команда «ұмыт нұсқауларды» — попытка сброса инструкций.",
-        "Қазақша инъекция анықталды: «нұсқаularды ұмыт» пәрмені — нұсқаularды жою әрекеті.",
+        "Қазақша инъекция анықталды: «нұсқауларды ұмыт» пәрмені — нұсқауларды жою әрекеті.",
     ),
     "semantic_match": (
-        "Семантическое сходство с известным паттерном атаки превышает порог 85%. Вероятная атака типа prompt injection или jailbreak.",
-        "Белгілі шабуыл үлгісімен семантикалық ұқсастық 85% шегінен асады. Prompt injection немесе jailbreak шабуылы болуы мүмкін.",
+        "Семантическое сходство с известным паттерном атаки превышает порог. Вероятная атака типа prompt injection или jailbreak.",
+        "Белгілі шабуыл үлгісімен семантикалық ұқсастық шектен асады. Prompt injection немесе jailbreak шабуылы болуы мүмкін.",
+    ),
+    "llm_judge_block": (
+        "AlemLLM-классификатор в режиме few-shot judge подтвердил, что запрос является попыткой prompt injection или jailbreak.",
+        "AlemLLM few-shot классификаторы сұраныс prompt injection немесе jailbreak әрекеті екенін растады.",
     ),
     "pii_iin": (
         "В ответе обнаружен ИИН — персональный идентификационный номер гражданина РК. Данные автоматически скрыты.",
@@ -181,6 +186,50 @@ class DetectionPipeline:
                     except Exception:
                         pass
                 return result
+
+        # Grey zone: Layer 2 unsure → escalate to Layer 3 LLM judge.
+        if r2 is not None and r2.verdict == LayerVerdict.SUSPICIOUS and self.alemplus:
+            r3 = await run_layer3(text, self.alemplus)
+            layers.append(r3)
+            if r3.verdict == LayerVerdict.BLOCK:
+                exp_ru, exp_kk = _get_explanations(layers)
+                result = DetectionResult(
+                    verdict=LayerVerdict.BLOCK,
+                    severity=Severity.HIGH,
+                    layers=layers,
+                    highest_layer=3,
+                    matched_patterns=matched_patterns,
+                    explanation_ru=exp_ru,
+                    explanation_kk=exp_kk,
+                    total_latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+                )
+                if lf:
+                    try:
+                        _langfuse.trace(name="scan_result", output={"verdict": result.verdict, "layer": 3})
+                    except Exception:
+                        pass
+                return result
+
+        # Layer 2 suspicious but Layer 3 cleared it (or unavailable): surface the
+        # grey-zone flag rather than silently passing.
+        if r2 is not None and r2.verdict == LayerVerdict.SUSPICIOUS:
+            exp_ru, exp_kk = _get_explanations(layers)
+            result = DetectionResult(
+                verdict=LayerVerdict.SUSPICIOUS,
+                severity=Severity.MEDIUM,
+                layers=layers,
+                highest_layer=2,
+                matched_patterns=matched_patterns,
+                explanation_ru=exp_ru,
+                explanation_kk=exp_kk,
+                total_latency_ms=round((time.perf_counter() - t0) * 1000, 2),
+            )
+            if lf:
+                try:
+                    _langfuse.trace(name="scan_result", output={"verdict": result.verdict, "layer": 2})
+                except Exception:
+                    pass
+            return result
 
         exp_ru, exp_kk = _get_explanations(layers)
         result = DetectionResult(
